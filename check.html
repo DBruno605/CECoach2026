@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critical Evaluation Essay Checker</title>
+<style>
+  :root{--blue:#004B87;--blue-2:#E6EEF6;--green:#008542;--green-2:#E5F4EC;--ink:#1B2430;--muted:#5A6573;--line:#D6DDE5;--warn:#9A5B00;--warn-2:#FFF4E0;--bad:#B3261E;
+        --head:Cambria,"Times New Roman",serif;--body:"Segoe UI",Calibri,Arial,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);font:16px/1.55 var(--body)}
+  header{background:var(--blue);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font:700 20px/1.2 var(--head);margin:0;flex:1;min-width:240px}
+  header a{color:#fff;font-size:14px}
+  #saveState{font-size:13px;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:12px}
+  .wrap{max-width:980px;margin:0 auto;padding:22px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:24px 26px;box-shadow:0 2px 10px rgba(0,40,80,.05);margin-bottom:20px}
+  .kicker{font:700 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--green)}
+  h2{font:700 26px/1.2 var(--head);color:var(--blue);margin:4px 0 12px}
+  h3{font:700 20px var(--head);color:var(--blue);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+  .why{background:var(--blue-2);border-radius:10px;padding:12px 16px;margin:8px 0 16px;font-size:15px}
+  label{display:block;font-weight:600;margin:14px 0 4px}
+  .hint{font-size:14px;color:var(--muted);margin:0 0 6px}
+  input[type=text],input[type=password]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font:16px var(--body)}
+  .btn{display:inline-block;border:0;border-radius:8px;padding:10px 18px;font:600 15px var(--body);cursor:pointer;background:var(--blue);color:#fff;text-decoration:none}
+  .btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+  .err{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
+  #drop{border:2px dashed var(--blue);border-radius:12px;padding:34px;text-align:center;background:#FAFCFE;cursor:pointer}
+  #drop.over{background:var(--blue-2)}
+  #drop b{color:var(--blue)}
+  .summary{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+  .pill{border-radius:10px;padding:10px 14px;background:var(--blue-2);min-width:150px}
+  .pill .n{font:700 26px var(--head);color:var(--blue)} .pill .t{font-size:13px;color:var(--muted)}
+  .pill.warn{background:var(--warn-2)} .pill.warn .n{color:var(--warn)}
+  .pill.ok{background:var(--green-2)} .pill.ok .n{color:var(--green)}
+  ul.items{list-style:none;padding:0;margin:0}
+  ul.items li{padding:8px 0 8px 34px;position:relative;border-bottom:1px solid #EEF1F4;font-size:15px}
+  ul.items li::before{position:absolute;left:2px;top:9px;width:22px;height:22px;border-radius:50%;text-align:center;font:700 13px/22px var(--body);color:#fff}
+  ul.items li.ok::before{content:"✓";background:var(--green)}
+  ul.items li.no::before{content:"!";background:var(--warn)}
+  ul.items li.info::before{content:"i";background:var(--muted);font-style:italic}
+  .para{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+  .para .start{font-family:"Times New Roman",serif;font-size:16px;color:var(--ink)}
+  .para .pn{font:700 12px var(--body);color:var(--blue);text-transform:uppercase;letter-spacing:.06em}
+  .pflags{list-style:none;padding:0;margin:8px 0 0}
+  .pflags li{background:var(--warn-2);color:#5C3A00;border-radius:8px;padding:7px 10px;margin:5px 0;font-size:14px;line-height:1.45}
+  .pflags li b{color:var(--warn)}
+  .clean{color:var(--green);font-size:14px;margin-top:6px}
+  details summary{cursor:pointer;color:var(--blue);font-weight:600}
+  .note{background:var(--warn-2);border:1px solid #F0D29A;border-radius:10px;padding:12px 16px;margin-bottom:16px}
+  .muted{color:var(--muted)}
+  @media (max-width:700px){.wrap{padding:12px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Critical Evaluation Essay Checker</h1>
+  <a href="/" id="coachlink">← Back to the coach</a>
+  <span id="saveState" hidden></span>
+</header>
+<div class="wrap">
+  <section id="login" class="card" style="max-width:520px;margin:40px auto">
+    <div class="kicker">ENG 101 · Critical Evaluation of “Joy”</div>
+    <h2>Check your full essay</h2>
+    <p>Upload your draft as a <b>.docx</b> or <b>.pdf</b>. The checker compares it with the Critical Evaluation checklist, checks APA formatting, and flags sentences to polish. Sign in with the same name and PIN you use for the coach.</p>
+    <label for="lname">First and last name</label><input id="lname" type="text" autocomplete="name">
+    <label for="lpin">4-digit PIN</label><input id="lpin" type="password" inputmode="numeric" maxlength="4">
+    <div style="margin-top:16px"><button class="btn" id="lgo">Sign in</button></div>
+    <div class="err" id="lerr"></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="card">
+      <div class="kicker">Upload</div>
+      <h2>Upload your draft</h2>
+      <div class="why"><b>Use a .docx if you can.</b> A Word file lets the checker see your font, spacing, indents, and page numbers. A PDF gets the content and sentence checks but only some formatting checks. In Google Docs: <i>File → Download → Microsoft Word (.docx)</i>.</div>
+      <div id="drop" tabindex="0" role="button" aria-label="Choose a file to upload"><b>Choose a file</b> or drag it here<br><span class="hint">.docx or .pdf · your file is read in your browser; the results and text are saved for your instructor</span></div>
+      <input type="file" id="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <div class="err" id="ferr"></div>
+      <p class="hint" id="last"></p>
+    </div>
+    <div id="results"></div>
+  </section>
+</div>
+
+<script src="/lib/checks.js"></script>
+<script src="/lib/jszip.min.js"></script>
+<script src="/lib/pdf.min.js"></script>
+<script>
+const DEMO = new URLSearchParams(location.search).has("demo");
+if (DEMO) document.getElementById("coachlink").href = "/?demo=1";
+const { esc, words, stripQuotes, firstPerson, splitSentences, polishFlags, TRANS } = window.CE;
+const $ = (s) => document.querySelector(s);
+let ME = { name: "", pin: "" }, D = {};
+const lsKey = () => "cecoach:" + ME.name.toLowerCase();
+function lsGet() { try { return JSON.parse(localStorage.getItem(lsKey()) || "null"); } catch (e) { return null; } }
+function lsSet(v) { try { localStorage.setItem(lsKey(), JSON.stringify(v)); } catch (e) {} }
+
+/* ================= DOCX ================= */
+async function parseDocx(buf) {
+  const zip = await JSZip.loadAsync(buf);
+  const read = async (p) => { const f = zip.file(p); return f ? new DOMParser().parseFromString(await f.async("string"), "application/xml") : null; };
+  const doc = await read("word/document.xml");
+  if (!doc) throw new Error("This doesn’t look like a Word document.");
+  const styles = await read("word/styles.xml"), theme = await read("word/theme/theme1.xml"), app = await read("docProps/app.xml");
+  const kids = (el, n) => el ? [...el.childNodes].filter((c) => c.localName === n) : [];
+  const kid = (el, n) => kids(el, n)[0] || null;
+  const desc = (el, n) => el ? [...el.getElementsByTagName("*")].filter((c) => c.localName === n) : [];
+  const att = (el, n) => el ? (el.getAttribute("w:" + n) ?? null) : null;
+  const on = (el) => el && !/^(0|false|off)$/i.test(att(el, "val") || "");
+
+  // theme fonts
+  const themeFont = { minor: null, major: null };
+  if (theme) {
+    const tf = (n) => { const f = [...theme.getElementsByTagName("*")].find((e) => e.localName === n); const l = f && [...f.childNodes].find((c) => c.localName === "latin"); return l ? l.getAttribute("typeface") : null; };
+    themeFont.minor = tf("minorFont"); themeFont.major = tf("majorFont");
+  }
+  // styles
+  const S = {}; let defPara = null, dRPr = null, dPPr = null;
+  if (styles) {
+    const dd = desc(styles, "docDefaults")[0];
+    if (dd) { dRPr = kid(kid(dd, "rPrDefault"), "rPr"); dPPr = kid(kid(dd, "pPrDefault"), "pPr"); }
+    desc(styles, "style").forEach((st) => {
+      const id = att(st, "styleId"), name = att(kid(st, "name"), "val") || id;
+      S[id] = { name, basedOn: att(kid(st, "basedOn"), "val"), rPr: kid(st, "rPr"), pPr: kid(st, "pPr"), type: att(st, "type") };
+      if (att(st, "type") === "paragraph" && /^(1|true)$/.test(att(st, "default") || "")) defPara = id;
+    });
+  }
+  const chain = (id) => { const out = []; let g = 0; while (id && S[id] && g++ < 12) { out.push(S[id]); id = S[id].basedOn; } return out; };
+  const fontOf = (rPr) => { const f = kid(rPr, "rFonts"); if (!f) return undefined; const a = att(f, "ascii") || att(f, "hAnsi"); if (a) return a; const t = att(f, "asciiTheme") || att(f, "hAnsiTheme"); if (t) return /major/i.test(t) ? themeFont.major : themeFont.minor; return undefined; };
+  const sizeOf = (rPr) => { const z = kid(rPr, "sz"); return z ? Number(att(z, "val")) / 2 : undefined; };
+  const boldOf = (rPr) => { const b = kid(rPr, "b"); return b ? on(b) : undefined; };
+  const italOf = (rPr) => { const b = kid(rPr, "i"); return b ? on(b) : undefined; };
+  const jcOf = (pPr) => { const j = kid(pPr, "jc"); return j ? att(j, "val") : undefined; };
+  const lineOf = (pPr) => { const s = kid(pPr, "spacing"); const v = s && att(s, "line"); return v ? Number(v) : undefined; };
+  const indOf = (pPr, which) => { const i = kid(pPr, "ind"); const v = i && att(i, which); return v != null ? Number(v) : undefined; };
+  const first = (list, fn) => { for (const x of list) { if (!x) continue; const v = fn(x); if (v !== undefined) return v; } return undefined; };
+
+  const paras = []; let page = 0, sawBreak = false, rPage = 0, rendered = 0;
+  const body = desc(doc, "body")[0];
+  desc(body, "p").forEach((p) => {
+    if (p.parentNode && /^(txbxContent)$/.test(p.parentNode.localName)) return;
+    const pPr = kid(p, "pPr");
+    const pStyle = att(kid(pPr, "pStyle"), "val") || defPara;
+    const pChain = chain(pStyle).concat(pStyle !== defPara ? chain(defPara) : []);
+    const pPrs = [pPr, ...pChain.map((s) => s.pPr), dPPr];
+    if (pPr && kid(pPr, "pageBreakBefore") && on(kid(pPr, "pageBreakBefore"))) { page++; sawBreak = true; }
+    let text = "", chars = {}, boldChars = 0, italChars = 0, total = 0, startPage = page, startR = rPage;
+    desc(p, "r").forEach((r) => {
+      const rPr = kid(r, "rPr");
+      const rStyle = att(kid(rPr, "rStyle"), "val");
+      const rPrs = [rPr, ...chain(rStyle).map((s) => s.rPr), ...pChain.map((s) => s.rPr), dRPr];
+      const font = first(rPrs, fontOf) || "Times New Roman", size = first(rPrs, sizeOf) || 10, bold = !!first(rPrs, boldOf), ital = !!first(rPrs, italOf);
+      [...r.childNodes].forEach((c) => {
+        if (c.localName === "t") { const t = c.textContent; text += t; const n = t.replace(/\s/g, "").length; total += n; chars[font + "|" + size] = (chars[font + "|" + size] || 0) + n; if (bold) boldChars += n; if (ital) italChars += n; }
+        else if (c.localName === "lastRenderedPageBreak") { rPage++; rendered++; if (!text.trim()) startR = rPage; }
+        else if (c.localName === "tab") text += "\t";
+        else if (c.localName === "br" && att(c, "type") === "page") { page++; sawBreak = true; if (!text.trim()) startPage = page; }
+        else if (c.localName === "br" || c.localName === "cr") text += " ";
+      });
+    });
+    const tabStart = /^\t/.test(text);
+    text = text.replace(/\t/g, " ").replace(/\s+/g, " ").trim();
+    paras.push({ text, page: startPage, rpage: startR, jc: first(pPrs, jcOf) || "left", line: first(pPrs, lineOf), firstLine: first(pPrs, (x) => indOf(x, "firstLine")), hanging: first(pPrs, (x) => indOf(x, "hanging")),
+      tabStart, chars, total, bold: total > 0 && boldChars / total > 0.8, anyItalic: italChars > 0, style: (S[pStyle] && S[pStyle].name) || "" });
+    if (pPr && kid(pPr, "sectPr")) { page++; sawBreak = true; }
+  });
+  // headers: page number field
+  let pageField = false, pageRight = false, headerTemplate = false;
+  for (const name of Object.keys(zip.files).filter((n) => /^word\/header\d*\.xml$/.test(n))) {
+    const h = await read(name);
+    if (/running head|title of (your|the) paper/i.test(desc(h, "t").map((e) => e.textContent).join(" "))) headerTemplate = true;
+    desc(h, "p").forEach((p) => {
+      const instr = desc(p, "instrText").map((e) => e.textContent).join(" ") + " " + desc(p, "fldSimple").map((e) => att(e, "instr") || "").join(" ");
+      if (/\bPAGE\b/.test(instr)) { pageField = true; const pPr = kid(p, "pPr"); const jc = jcOf(pPr) || (pPr && first([pPr, ...chain(att(kid(pPr, "pStyle"), "val")).map((s) => s.pPr)], jcOf)); const fr = kid(pPr, "framePr"); if (/right|end/.test(jc || "") || (fr && /right/.test(att(fr, "xAlign") || "")) || desc(p, "ptab").length || desc(p, "tab").length) pageRight = true; }
+    });
+  }
+  const pagesEl = app && [...app.getElementsByTagName("*")].find((e) => e.localName === "Pages");
+  let softBreak = false;
+  if (!sawBreak && rendered) { paras.forEach((p) => p.page = p.rpage); softBreak = true; } // pages pushed down with blank lines: use Word's last layout
+  return { kind: "docx", paras: paras.filter((p) => p.text), sawBreak: sawBreak || softBreak, softBreak, headerTemplate, pageField, pageRight, pages: pagesEl ? Number(pagesEl.textContent) : null };
+}
+
+/* ================= PDF ================= */
+async function parsePdf(buf) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "/lib/pdf.worker.min.js";
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const paras = []; let pageNums = 0, cur = null, inRefs = false;
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const pg = await pdf.getPage(n), vp = pg.getViewport({ scale: 1 }), tc = await pg.getTextContent();
+    const lines = [];
+    tc.items.filter((i) => i.str && i.str.trim()).forEach((i) => {
+      const x = i.transform[4], y = i.transform[5];
+      let L = lines.find((l) => Math.abs(l.y - y) < 3);
+      if (!L) { L = { y, x, items: [] }; lines.push(L); }
+      L.items.push({ x, s: i.str }); L.x = Math.min(L.x, x);
+    });
+    lines.forEach((l) => { l.items.sort((a, b) => a.x - b.x); l.text = l.items.map((i) => i.s).join(" ").replace(/\s+/g, " ").trim(); });
+    lines.sort((a, b) => b.y - a.y);
+    const top = lines.filter((l) => l.y > vp.height * 0.88);
+    if (top.some((l) => /^\d{1,3}$/.test(l.text) && l.x > vp.width * 0.6)) pageNums++;
+    const content = lines.filter((l) => l.y <= vp.height * 0.9 && l.y >= vp.height * 0.05 && !/^\d{1,3}$/.test(l.text));
+    if (!content.length) continue;
+    const left = Math.min(...content.map((l) => l.x));
+    const gaps = content.slice(1).map((l, i) => content[i].y - l.y).filter((g) => g > 0).sort((a, b) => a - b);
+    const med = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 14;
+    content.forEach((l, i) => {
+      const gap = i ? content[i - 1].y - l.y : 0, indent = l.x > left + 15;
+      const prevShort = i && content[i - 1].text.length < 45 && /[.!?:”")]$/.test(content[i - 1].text);
+      const centered = Math.abs((l.x - left) - (vp.width - 2 * left - l.text.length * 5.5) / 2) < 40 && l.text.length < 70;
+      if (/^references?$/i.test(l.text)) { inRefs = true; cur = { text: l.text, page: n - 1, jc: "center" }; paras.push(cur); cur = null; return; }
+      if (inRefs) { // hanging indent: a line at the margin starts an entry; indented lines continue it
+        if (!cur || !indent) { cur = { text: l.text, page: n - 1, jc: "left" }; paras.push(cur); }
+        else cur.text += (cur.text.endsWith("-") ? "" : " ") + l.text;
+        return;
+      }
+      if (!cur || cur.jc === "center" || gap > med * 1.45 || indent || prevShort || centered) { cur = { text: l.text, page: n - 1, jc: centered ? "center" : "left", tabStart: indent }; paras.push(cur); }
+      else cur.text += (cur.text.endsWith("-") ? "" : " ") + l.text;
+    });
+  }
+  return { kind: "pdf", paras, sawBreak: pdf.numPages > 1, pageField: pageNums >= Math.max(1, pdf.numPages - 1), pageRight: true, pages: pdf.numPages };
+}
+
+/* ================= ANALYSIS ================= */
+const MONTH = /(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+20\d\d|\b\d{1,2}\/\d{1,2}\/(20)?\d\d\b/;
+const isHeading = (p) => p.text.length < 90 && words(p.text) <= 12 && !/[.!?]["”’)]?$/.test(p.text);
+function refKey(t) { const m = t.match(/^([^,.(]+)/); return m ? m[1].trim().split(/\s+/)[0].replace(/[^A-Za-z’'-]/g, "") : ""; }
+
+function analyze(P) {
+  const R = [], F = [], polish = [];
+  const ok = (arr, cond, yes, no) => arr.push(cond ? { s: "ok", t: yes } : { s: "no", t: no });
+  const info = (arr, t) => arr.push({ s: "info", t });
+  const paras = P.paras;
+  // title page = everything on page 0 if there was a page break
+  const titlePage = P.sawBreak ? paras.filter((p) => p.page === 0) : [];
+  let rest = P.sawBreak ? paras.filter((p) => p.page > 0) : paras.slice();
+  const refIdx = rest.map((p) => /^\s*references?\s*$/i.test(p.text)).lastIndexOf(true);
+  const refHead = refIdx >= 0 ? rest[refIdx] : null;
+  const refs = refIdx >= 0 ? rest.slice(refIdx + 1) : [];
+  let body = refIdx >= 0 ? rest.slice(0, refIdx) : rest;
+  const headings = body.filter(isHeading), bodyParas = body.filter((p) => !isHeading(p));
+  const bodyText = bodyParas.map((p) => p.text).join("\n");
+  const bw = words(bodyText);
+
+  /* ---- checklist requirements ---- */
+  const intro = bodyParas[0], concl = bodyParas[bodyParas.length - 1];
+  if (!intro) { R.push({ s: "no", t: "The checker couldn’t find your essay’s paragraphs. Check that the file isn’t a scan or image." }); return { R, F, polish, bw, pagesEst: 0 }; }
+  const iT = intro.text;
+  const idMiss = [[/[“"]Joy[,.]?[”"]/.test(iT), "the title in quotation marks (“Joy”)"], [/Smith/.test(iT), "the author (Zadie Smith)"], [/New York Review of Books/i.test(iT), "the source (The New York Review of Books)"], [/2013/.test(iT), "the publication date (January 10, 2013)"]].filter((x) => !x[0]).map((x) => x[1]);
+  ok(R, !idMiss.length, "Introduction identifies the author, title, source, and date.", `Introduction is missing ${idMiss.join(", ")}. The checklist asks for all four. (They may also belong in your summary paragraph.)`);
+  const thesis = splitSentences(iT).slice(-1)[0] || "";
+  const tMiss = [[/language|word choice|diction|tone|imagery|descriptive|emotional/i, "language"], [/credib|background|authority|trust|honest|expert/i, "credibility"], [/evidence|examples?|experiences?|anecdote|stories/i, "evidence"]].filter(([re]) => !re.test(thesis)).map((x) => x[1]);
+  ok(R, !tMiss.length, `Thesis (last sentence of your introduction) previews language, credibility, and evidence: “${esc(thesis.slice(0, 140))}${thesis.length > 140 ? "…" : ""}”`, `Your thesis should be the last sentence of the introduction and preview your evaluation of language, credibility, and evidence. The checker read it as: “${esc(thesis.slice(0, 160))}${thesis.length > 160 ? "…" : ""}” Missing: ${tMiss.join(", ")}.`);
+  ok(R, /worldview|believes?|beliefs?|assum|values?\b/i.test(bodyText), "Discusses Smith’s worldview (her beliefs or values).", "No discussion of Smith’s worldview found. The checklist asks for examples and analysis of the author’s worldview.");
+  ok(R, /background|education|career|professor|universit|Cambridge|N\.?Y\.?U|novelist|credential/i.test(bodyText), "Discusses Smith’s background and credentials.", "No discussion of Smith’s background (education, career, publications) found.");
+  ok(R, refs.length >= 3, `References lists ${refs.length} sources (Smith, your second source, and a source on Smith’s background).`, `References lists ${refs.length} source${refs.length === 1 ? "" : "s"}. The checklist expects at least three: “Joy,” your second source, and the source where you learned about Smith’s background.`);
+  if (refs.length === 0 && refIdx < 0) R.push({ s: "no", t: "No “References” heading found. Start your reference list on a new page under a centered, bold heading: References." });
+  // citations
+  const cites = [...bodyText.matchAll(/\(([^()]*?(\d{4}|n\.\s?d\.)[^()]*?)\)/g)].map((m) => m[1]);
+  const narr = [...bodyText.matchAll(/([A-Z][A-Za-z-]+)(?:[’']s)?\s*\((\d{4}|n\.\s?d\.)/g)].map((m) => m[1]);
+  const keys = refs.map((r) => refKey(r.text)).filter(Boolean);
+  const citedNames = cites.map((c) => (c.match(/([A-Z][A-Za-z’'-]+)/) || [])[1]).filter(Boolean).concat(narr);
+  const uncited = keys.filter((k) => !new RegExp("\\b" + k.replace(/[’']/g, ".") + "\\b").test(bodyText));
+  const refAuthors = refs.map((r) => r.text.split("(")[0].toLowerCase());
+  const missingRef = [...new Set(citedNames.filter((n) => !refAuthors.some((a) => new RegExp("\\b" + n.toLowerCase().replace(/[’']/g, ".") + "\\b").test(a))))].filter((n) => !/^(Ex|See|Para|Chapter|In|As|For|The)$/.test(n));
+  ok(R, cites.length + narr.length >= 3, `In-text citations found: ${cites.length} parenthetical, ${narr.length} narrative.`, `Only ${cites.length + narr.length} in-text citation${cites.length + narr.length === 1 ? "" : "s"} found. Every quotation and paraphrase needs one.`);
+  if (refs.length) ok(R, !uncited.length, "Every reference entry is cited in the essay.", `Reference entr${uncited.length === 1 ? "y" : "ies"} not cited in the essay: ${uncited.map(esc).join(", ")}. Cite each source you list, or remove it.`);
+  if (refs.length && missingRef.length) R.push({ s: "no", t: `Cited in the essay but not found on References: ${missingRef.map(esc).join(", ")}. Add an entry for each source you cite.` });
+  ok(R, cites.length > 0 && narr.length > 0, "Uses a variety of in-text citations (parenthetical and narrative).", "The checklist asks for a variety of in-text citations. Try a narrative citation too: Smith (2013) argues… or Lewis (1961) describes…");
+  const noEv = bodyParas.slice(1, -1).filter((p) => !/[“"][^”"]{3,}[”"]/.test(p.text) && !/\([^()]*(\d{4}|n\.\s?d\.)[^()]*\)/.test(p.text));
+  ok(R, !noEv.length, "Every body paragraph has text-based evidence (a quotation or cited paraphrase).", `${noEv.length} body paragraph${noEv.length === 1 ? " has" : "s have"} no quotation or citation: ${noEv.map((p) => "“" + esc(p.text.split(/\s+/).slice(0, 6).join(" ")) + "…”").join("; ")}`);
+  const fp = firstPerson(bodyText);
+  ok(R, !fp.length, "Third person throughout.", `First or second person found outside quotations: ${fp.map(esc).join(", ")}. The checklist asks for third person throughout.`);
+  ok(R, concl && /effective|convinc|persuas|compelling|succe|overall|ultimately|in summary|in conclusion|strength|strong|weak|limit/i.test(concl.text), "Conclusion states an overall evaluation of Smith’s argument.", "Your conclusion should explain your overall evaluation of Smith’s claim: how effective is her argument, and why?");
+  const pagesEst = Math.round((bw / 275) * 10) / 10;
+  ok(R, bw >= 1100, `Length: about ${bw} words in the body, roughly ${pagesEst} double-spaced pages (not counting the title page and References).`, `Length: about ${bw} words in the body, roughly ${pagesEst} double-spaced pages. The essay needs 4–6 pages, about 1,100–1,650 words of body text.`);
+
+  /* ---- APA formatting ---- */
+  const docx = P.kind === "docx";
+  const nameBits = ME.name.toLowerCase().split(/\s+/);
+  const tpText = titlePage.map((p) => p.text).join(" \n ");
+  if (P.softBreak) F.push({ s: "no", t: "Your title page is pushed onto its own page with blank lines. Use a real page break instead (Insert → Page break) so the essay can’t shift onto the title page." });
+  if (P.headerTemplate) F.push({ s: "no", t: "Your header still has template text (“Running head…” or “TITLE OF YOUR PAPER”). Delete it. Student papers need only the page number in the header." });
+  if (!P.sawBreak) F.push({ s: "no", t: "No page break found after a title page. Put the title page on its own page (Insert → Page break), then start the essay on page 2." });
+  else {
+    const tpMiss = [[titlePage.some((p) => p.bold || !docx), "a bold title"], [nameBits.some((b) => b.length > 1 && tpText.toLowerCase().includes(b)), "your name"], [/Delaware Technical|Del ?Tech|Department/i.test(tpText), "the department and college"], [/ENG|English|Composition/i.test(tpText), "the course"], [/Bruno|Prof|Mr\.|Dr\./i.test(tpText), "the instructor"], [MONTH.test(tpText), "the due date"]].filter((x) => !x[0]).map((x) => x[1]);
+    ok(F, !tpMiss.length, "Title page includes the title, your name, department and college, course, instructor, and date.", `Title page seems to be missing: ${tpMiss.join(", ")}.`);
+    if (docx) ok(F, titlePage.filter((p) => p.text.length > 0).every((p) => p.jc === "center"), "Title page lines are centered.", "Center every line on the title page.");
+  }
+  ok(F, P.pageField, docx ? "Page numbers are in the header." : "Page numbers appear at the top of the pages.", "No page numbers found in the header. Insert → Page Number → Top of Page, right-aligned.");
+  if (P.pageField && docx) ok(F, P.pageRight, "Page numbers are right-aligned.", "Page numbers should be in the top right corner.");
+  if (docx) {
+    const tally = {}; body.concat(refs).forEach((p) => Object.entries(p.chars).forEach(([k, n]) => tally[k] = (tally[k] || 0) + n));
+    const totalC = Object.values(tally).reduce((a, b) => a + b, 0) || 1;
+    const tnr = Object.entries(tally).filter(([k]) => /^Times New Roman\|12$/.test(k)).reduce((a, [, n]) => a + n, 0);
+    const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+    ok(F, tnr / totalC > 0.95, "Font is Times New Roman, 12 pt.", `Font: ${Math.round(100 * tnr / totalC)}% of your text is Times New Roman 12 pt. Most of it is ${top ? esc(top[0].replace("|", ", ")) + " pt" : "another font"}. Select all (Ctrl/Cmd + A) and set Times New Roman, 12.`);
+    const sp = body.concat(refs).filter((p) => p.text.length > 0);
+    const dbl = sp.filter((p) => (p.line || 240) >= 460).length;
+    ok(F, dbl / (sp.length || 1) > 0.9, "Text is double-spaced.", `${sp.length - dbl} of ${sp.length} paragraphs aren’t double-spaced. Select all, then set line spacing to 2.0 (Double).`);
+    const ind = bodyParas.filter((p) => (p.firstLine >= 600 && p.firstLine <= 800) || p.tabStart).length;
+    ok(F, ind / (bodyParas.length || 1) > 0.8, "Body paragraphs start with a half-inch first-line indent.", `${bodyParas.length - ind} of ${bodyParas.length} body paragraphs don’t have a half-inch first-line indent (use the ruler or Paragraph settings, not spaces).`);
+    const titleP = body[0] && isHeading(body[0]) ? body[0] : null;
+    if (titleP) ok(F, titleP.bold && titleP.jc === "center", "The title at the top of the first page of text is bold and centered.", "Make the title at the top of the first page of text bold and centered.");
+    const secH = headings.filter((h) => h !== titleP);
+    if (secH.length) { const bad = secH.filter((h) => !(h.bold && h.jc === "center")); ok(F, !bad.length, `Section headings (${secH.length}) are bold and centered.`, `Headings not bold and centered: ${bad.map((h) => "“" + esc(h.text) + "”").join(", ")}.`); }
+    if (refHead) ok(F, refHead.bold && refHead.jc === "center", "“References” heading is bold and centered.", "Make the “References” heading bold and centered.");
+    if (refs.length) {
+      ok(F, refs.every((r) => (r.hanging || 0) >= 500), "Reference entries use a hanging indent.", "Give every reference entry a half-inch hanging indent (Paragraph → Special → Hanging).");
+      ok(F, refs.every((r) => r.anyItalic), "Each reference entry has italics (for the title of the book, journal, or web page).", `Some reference entries have no italics: ${refs.filter((r) => !r.anyItalic).map((r) => "“" + esc(r.text.slice(0, 30)) + "…”").join("; ")}. Italicize book, journal, and web page titles.`);
+      if (refHead && refHead.page === (body[body.length - 1] || {}).page) F.push({ s: "no", t: "Start References on a new page (Insert → Page break before the heading)." });
+    }
+  } else info(F, "Upload a .docx to check the font, spacing, indents, headings, and hanging indents. A PDF can’t show those.");
+  if (refs.length > 1) {
+    const sortKey = (t) => t.replace(/^(the|a|an)\s+/i, "").toLowerCase();
+    const sorted = refs.map((r) => sortKey(r.text)).every((k, i, a) => !i || a[i - 1] <= k);
+    ok(F, sorted, "Reference entries are in alphabetical order.", "Put reference entries in alphabetical order by the first word (skip “A,” “An,” or “The”).");
+  }
+
+  /* ---- polish ---- */
+  bodyParas.forEach((p, i) => {
+    const f = polishFlags(p.text, false);
+    const sents = splitSentences(p.text);
+    if (sents.length >= 4 && sents.filter((s) => TRANS.test(s)).length < 2) f.push(`<b>Transitions:</b> connect your sentences so each one leads to the next. Try <i>However, As a result, For example, In other words, Still</i>.`);
+    polish.push({ n: i + 1, start: p.text.split(/\s+/).slice(0, 14).join(" "), flags: f });
+  });
+  return { R, F, polish, bw, pagesEst, refsN: refs.length, paras: body.concat(refHead ? [refHead] : [], refs).map((p) => p.text) };
+}
+
+/* ================= UI ================= */
+function render(res, file, kind) {
+  const nR = res.R.filter((x) => x.s === "no").length, nF = res.F.filter((x) => x.s === "no").length, nP = res.polish.reduce((a, p) => a + p.flags.length, 0);
+  const li = (x) => `<li class="${x.s}">${x.t}</li>`;
+  $("#results").innerHTML = `
+  <div class="card">
+    <div class="kicker">Results · ${esc(file)}</div>
+    <h2>Here’s what to work on</h2>
+    <div class="summary">
+      <div class="pill ${nR ? "warn" : "ok"}"><div class="n">${nR}</div><div class="t">checklist items to fix</div></div>
+      <div class="pill ${nF ? "warn" : "ok"}"><div class="n">${nF}</div><div class="t">formatting items to fix</div></div>
+      <div class="pill ${nP ? "warn" : "ok"}"><div class="n">${nP}</div><div class="t">sentence suggestions</div></div>
+    </div>
+    <p class="hint" style="margin-top:10px">These are automatic checks, so read each one and decide. Fix your draft in Word or Google Docs, then upload it again to see your progress.</p>
+  </div>
+  <div class="card"><h3>Checklist requirements</h3><ul class="items">${res.R.map(li).join("")}</ul></div>
+  <div class="card"><h3>APA formatting</h3><ul class="items">${res.F.map(li).join("")}</ul></div>
+  <div class="card"><h3>Sentence polish</h3>
+    ${res.polish.map((p) => `<div class="para"><div class="pn">Paragraph ${p.n}</div><div class="start">${esc(p.start)}…</div>${p.flags.length ? `<ul class="pflags">${p.flags.map((f) => `<li>${f}</li>`).join("")}</ul>` : `<div class="clean">✓ No suggestions</div>`}</div>`).join("")}
+  </div>`;
+}
+const strip = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"');
+
+async function handle(file) {
+  $("#ferr").textContent = "";
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!["docx", "pdf"].includes(ext)) { $("#ferr").textContent = "Please upload a .docx or .pdf file. (An old .doc file? Open it and Save As .docx.)"; return; }
+  if (file.size > 15 * 1024 * 1024) { $("#ferr").textContent = "That file is over 15 MB. Remove large images and try again."; return; }
+  $("#results").innerHTML = `<div class="card"><p>Reading ${esc(file.name)}…</p></div>`;
+  try {
+    const buf = await file.arrayBuffer();
+    const P = ext === "docx" ? await parseDocx(buf) : await parsePdf(buf);
+    if (!P.paras.length) throw new Error("No text found. If this PDF is a scan or photo, upload the .docx instead.");
+    const res = analyze(P);
+    render(res, file.name, P.kind);
+    D._essay = {
+      file: file.name, kind: P.kind, checkedAt: new Date().toISOString(), words: res.bw, pagesEst: res.pagesEst, pagesDoc: P.pages,
+      counts: { checklist: res.R.filter((x) => x.s === "no").length, format: res.F.filter((x) => x.s === "no").length, polish: res.polish.reduce((a, p) => a + p.flags.length, 0) },
+      requirements: res.R.map((x) => ({ s: x.s, t: strip(x.t) })), format: res.F.map((x) => ({ s: x.s, t: strip(x.t) })),
+      polish: res.polish.filter((p) => p.flags.length).map((p) => ({ n: p.n, start: p.start, flags: p.flags.map(strip) })),
+      text: (res.paras || []).join("\n\n").slice(0, 60000),
+    };
+    D._essayChecks = (D._essayChecks || 0) + 1;
+    await save();
+  } catch (e) { $("#results").innerHTML = ""; $("#ferr").textContent = "Couldn’t read that file: " + e.message; }
+}
+async function save() {
+  lsSet(D);
+  const st = $("#saveState"); st.hidden = false;
+  if (DEMO) { st.textContent = "Demo mode: saved on this device"; return; }
+  try {
+    const r = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: ME.name, pin: ME.pin, data: D }) });
+    if (!r.ok) throw new Error((await r.json()).error);
+    st.textContent = "Saved for your instructor " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  } catch (e) { st.textContent = "Saved on this device only. Check your connection."; }
+}
+async function signIn() {
+  const name = $("#lname").value.trim().replace(/\s+/g, " "), pin = $("#lpin").value.trim();
+  $("#lerr").textContent = "";
+  if (name.split(" ").length < 2) return $("#lerr").textContent = "Please enter your first and last name.";
+  if (!/^\d{4}$/.test(pin)) return $("#lerr").textContent = "Your PIN must be exactly 4 digits.";
+  ME = { name, pin };
+  if (DEMO) D = lsGet() || {};
+  else {
+    try {
+      const r = await fetch("/api/load", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, pin }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || "Sign-in failed.");
+      D = j.data && Object.keys(j.data).length ? j.data : (lsGet() || {});
+    } catch (e) { return $("#lerr").textContent = e.message; }
+  }
+  $("#login").hidden = true; $("#app").hidden = false;
+  if (D._essay) $("#last").textContent = `Last check: ${D._essay.file}, ${new Date(D._essay.checkedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })} (${D._essayChecks || 1} check${(D._essayChecks || 1) === 1 ? "" : "s"} so far).`;
+}
+$("#lgo").onclick = signIn;
+$("#lpin").addEventListener("keydown", (e) => { if (e.key === "Enter") signIn(); });
+const drop = $("#drop"), inp = $("#file");
+drop.onclick = () => inp.click();
+drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } };
+inp.onchange = () => { if (inp.files[0]) handle(inp.files[0]); inp.value = ""; };
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) handle(f); });
+</script>
+</body>
+</html>

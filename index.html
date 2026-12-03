@@ -102,6 +102,7 @@
     <input id="lpin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
     <div style="margin-top:18px"><button class="btn" id="lgo">Start</button></div>
     <div class="err" id="lerr"></div>
+    <p class="hint" style="margin-top:14px">Full draft ready? Go to the <a href="/check.html" style="color:var(--blue);font-weight:600">Essay Checker</a>.</p>
   </div>
 </section>
 
@@ -336,10 +337,10 @@ step({ part: "Polish", title: "Polish your paragraphs", done: () => !!D._polishR
   <div class="kicker">Polish</div>
   <h2>Polish your paragraphs</h2>
   <p>Your paragraphs have the right parts. Now make the sentences clear. The coach flags <b>possible</b> problems under each sentence. It can’t read your mind, so some flags may be fine as written. Read each one, decide, and fix what needs fixing. Flags disappear as you fix them.</p>
-  <div class="why"><b>Quick guide.</b> 
+  <div class="why"><b>Quick guide.</b>
   <ul>
-  <li>Use a period, a semicolon, or a comma plus <i>and / but / so</i> between two complete sentences.</li> 
-  <li>Keep sentences under about 35 words.</li> 
+  <li>Use a period, a semicolon, or a comma plus <i>and / but / so</i> between two complete sentences.</li>
+  <li>Keep sentences under about 35 words.</li>
   <li>Titles - Slice vs. Whole Pie</li>
   <ul>
   <li>Put the essay titles in quotation marks (<i>Ex</i>: “Joy”)</li>
@@ -375,7 +376,8 @@ step({ part: "Finish", title: "Finish and submit", done: () => !!D._complete,
   <h4>Credibility paragraph</h4><div class="preview ${c ? "" : "empty"}">${c ? esc(c) : "Not written yet."}</div>
   <h4>Worldview paragraph</h4><div class="preview ${w ? "" : "empty"}">${w ? esc(w) : "Not written yet."}</div>
   <h4>Reference entry (add it to your References page in alphabetical order)</h4><div class="preview ref ${apaRef() ? "" : "empty"}">${apaRef() || "No source recorded yet."}</div>
-  <div class="why" style="margin-top:18px"><b>Where these go in your essay:</b> Put the credibility paragraph in your credibility section, and place the worldview paragraph after your language section or before your evidence section, whichever fits your thesis. Then reread your thesis: does its blueprint still match the essay?</div>
+  <div class="why" style="margin-top:18px;background:var(--green-2)"><b>Next: check your whole essay.</b> When your full draft is ready, upload it to the <a href="/check.html${DEMO ? "?demo=1" : ""}" style="color:var(--blue);font-weight:700">Essay Checker</a>. It checks the full essay against the checklist and APA formatting and flags sentences to polish.</div>
+  <div class="why" style="margin-top:12px"><b>Where these go in your essay:</b> Put the credibility paragraph in your credibility section, and place the worldview paragraph after your language section or before your evidence section, whichever fits your thesis. Then reread your thesis: does its blueprint still match the essay?</div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
     <button class="btn ghost" id="copyall">Copy everything</button>
     <button class="btn ghost" id="dl">Download as a text file</button>
@@ -501,7 +503,7 @@ function polishFlags(text, isClaim) {
       if (!VERBISH.test(m[2])) continue;
       const before = sb.slice(0, m.index), cut = Math.max(before.lastIndexOf(","), before.lastIndexOf(";"), before.lastIndexOf(":"));
       const seg = before.slice(cut + 1).trim();
-      if (words(seg) < 3 || SUBORD.test(seg) || /\b(and|but|or|so)$/i.test(seg)) continue;
+      if (words(seg) < 3 || SUBORD.test(seg) || /\b(and|but|or|so)$/i.test(seg) || /^(and|or|but|nor)\b/i.test(seg)) continue;
       out.push(`<b>Possible comma splice:</b> “…${esc(seg.split(/\s+/).slice(-4).join(" "))}, ${esc(m[1])} ${esc(m[2])}…” If both sides are complete sentences, use a period, a semicolon, or a comma plus <i>and / but / so</i>.`);
       break;
     }
