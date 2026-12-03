@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critical Evaluation Coach: Credibility &amp; Worldview</title>
+<style>
+  :root{
+    --blue:#004B87; --blue-2:#E6EEF6; --green:#008542; --green-2:#E5F4EC;
+    --ink:#1B2430; --muted:#5A6573; --line:#D6DDE5; --warn:#9A5B00; --warn-2:#FFF4E0; --bad:#B3261E;
+    --head: Cambria, "Times New Roman", serif;
+    --body: "Segoe UI", Calibri, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 var(--body)}
+  header{background:var(--blue);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font:700 20px/1.2 var(--head);margin:0;flex:1;min-width:240px}
+  header .who{font-size:14px;opacity:.95}
+  #saveState{font-size:13px;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:12px}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px;display:grid;grid-template-columns:260px 1fr;gap:28px}
+  nav{position:sticky;top:16px;align-self:start}
+  .bar{height:10px;background:var(--blue-2);border-radius:6px;overflow:hidden;margin:4px 0 6px}
+  .bar>i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+  .pct{font-size:13px;color:var(--muted);margin-bottom:12px}
+  nav h3{font:700 13px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin:16px 0 6px}
+  nav button{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:6px;font:14px/1.35 var(--body);color:var(--ink);cursor:pointer}
+  nav button:hover{background:var(--blue-2)}
+  nav button.on{background:var(--blue);color:#fff}
+  nav button .dot{flex:0 0 18px;height:18px;border-radius:50%;border:2px solid var(--line);font-size:11px;line-height:14px;text-align:center;color:#fff;margin-top:1px}
+  nav button.done .dot{background:var(--green);border-color:var(--green)}
+  nav button.on .dot{border-color:#fff}
+  main{min-width:0}
+  .card{border:1px solid var(--line);border-radius:12px;padding:26px 28px;box-shadow:0 2px 10px rgba(0,40,80,.05)}
+  .kicker{font:700 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--green)}
+  h2{font:700 28px/1.2 var(--head);color:var(--blue);margin:4px 0 12px}
+  h4{font:700 17px var(--head);color:var(--blue);margin:22px 0 6px}
+  p{margin:0 0 12px}
+  .why{background:var(--blue-2);border-radius:10px;padding:14px 16px;margin:6px 0 18px}
+  .why b{color:var(--blue)}
+  label{display:block;font-weight:600;margin:16px 0 4px}
+  .hint{font-size:14px;color:var(--muted);font-weight:400;margin:0 0 6px}
+  input[type=text],input[type=password],input[type=url],textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;font:16px/1.45 var(--body);color:var(--ink)}
+  textarea{min-height:88px;resize:vertical}
+  input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,75,135,.15)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .btn{display:inline-block;border:0;border-radius:8px;padding:10px 18px;font:600 15px var(--body);cursor:pointer;background:var(--blue);color:#fff}
+  .btn.green{background:var(--green)} .btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .navbtns{display:flex;justify-content:space-between;margin-top:26px;gap:10px}
+  .starters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+  .starters button{border:1px dashed var(--blue);background:#fff;color:var(--blue);border-radius:14px;padding:3px 10px;font:13px var(--body);cursor:pointer}
+  .sort{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+  .sort .stmt{font-weight:600;margin-bottom:8px}
+  .sort .opts{display:flex;gap:8px;flex-wrap:wrap}
+  .sort .opts button{border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;padding:6px 14px;font:600 14px var(--body);cursor:pointer}
+  .sort .opts button.pick{background:var(--blue);color:#fff}
+  .fb{margin-top:8px;font-size:14px;padding:8px 10px;border-radius:8px}
+  .fb.ok{background:var(--green-2);color:#0B5A31}
+  .fb.no{background:var(--warn-2);color:var(--warn)}
+  .checks{list-style:none;padding:0;margin:14px 0 0}
+  .checks li{padding:5px 0 5px 30px;position:relative;font-size:15px}
+  .checks li::before{content:"";position:absolute;left:2px;top:7px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+  .checks li.ok::before{background:var(--green);border-color:var(--green)}
+  .checks li.ok::after{content:"✓";position:absolute;left:6px;top:4px;color:#fff;font-size:13px;font-weight:700}
+  .preview{border-left:4px solid var(--green);background:#FAFCFB;padding:14px 16px;margin-top:14px;font-family:"Times New Roman",serif;font-size:17px;line-height:1.7;white-space:pre-wrap}
+  .preview.empty{color:var(--muted);font-family:var(--body);font-size:14px}
+  .ref{padding-left:36px;text-indent:-36px}
+  .clue{border:1px solid var(--line);border-radius:10px;padding:4px 16px 14px;margin:14px 0}
+  .radio{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .radio label{font-weight:400;margin:0;display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+  .note{background:var(--warn-2);border:1px solid #F0D29A;border-radius:10px;padding:12px 16px;margin-bottom:18px}
+  .note b{color:var(--warn)}
+  .links a{color:var(--blue);font-weight:600}
+  .links li{margin:4px 0}
+  #login{max-width:520px;margin:50px auto;padding:0 20px}
+  .err{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
+  .cset{display:inline-block;background:var(--blue);color:#fff;border-radius:4px;padding:0 7px;font:700 13px var(--body);margin-right:6px}
+  @media (max-width:860px){.wrap{grid-template-columns:1fr;padding:14px}nav{position:static}#navlist{display:none}#navlist.open{display:block}#navtoggle{display:inline-block!important}.row{grid-template-columns:1fr}.card{padding:20px 18px}}
+  #navtoggle{display:none;border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;padding:5px 12px;font:600 14px var(--body);cursor:pointer;margin-bottom:6px}
+  @media print{header,nav,.navbtns,.btn{display:none!important}.wrap{display:block}.card{border:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Critical Evaluation Coach: Credibility &amp; Worldview</h1>
+  <span class="who" id="who"></span>
+  <span id="saveState" hidden></span>
+</header>
+
+<section id="login">
+  <div class="card">
+    <div class="kicker">ENG 101 · Critical Evaluation of “Joy”</div>
+    <h2>Sign in</h2>
+    <p>This coach walks you through the two parts your drafts still need: an <b>outside source on Zadie Smith’s background</b> and an analysis of <b>Smith’s worldview</b>. Your work saves as you go, and your instructor can see it.</p>
+    <label for="lname">First and last name</label>
+    <input id="lname" type="text" autocomplete="name" placeholder="e.g., Jordan Rivera">
+    <label for="lpin">4-digit PIN</label>
+    <p class="hint">First time here? Make up any 4 digits and remember them. You’ll use the same PIN to come back.</p>
+    <input id="lpin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <div style="margin-top:18px"><button class="btn" id="lgo">Start</button></div>
+    <div class="err" id="lerr"></div>
+  </div>
+</section>
+
+<div class="wrap" id="app" hidden>
+  <nav aria-label="Steps">
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="pct" id="pct">0% complete</div>
+    <button id="navtoggle" type="button">All steps ▾</button>
+    <div id="navlist"></div>
+  </nav>
+  <main><div class="card" id="stage"></div></main>
+</div>
+
+<script>
+/* ---------- state ---------- */
+const DEMO = new URLSearchParams(location.search).has("demo");
+let ME = { name: "", pin: "" }, D = {}, NOTE = "", cur = 0, saveTimer = null;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const val = (k) => (D[k] || "").trim();
+const words = (s) => (s || "").trim().split(/\s+/).filter(Boolean).length;
+const lsKey = () => "cecoach:" + ME.name.toLowerCase();
+function lsSet(v) { try { localStorage.setItem(lsKey(), JSON.stringify(v)); } catch (e) {} }
+function lsGet() { try { return JSON.parse(localStorage.getItem(lsKey()) || "null"); } catch (e) { return null; } }
+
+/* ---------- helpers for checks ---------- */
+const stripQuotes = (s) => (s || "").replace(/[“"][^”"]*[”"]/g, " ");
+const firstPerson = (s) => { const m = stripQuotes(s).match(/\b(I|I'm|I’m|me|my|mine|myself|we|we're|us|our|ours|you|your|yours|you're|you’re)\b/gi); return m ? [...new Set(m.map((x) => x.toLowerCase()))] : []; };
+const hasCite = (s) => /\([^()]*\b(\d{4}|n\.\s?d\.)[^()]*\)/i.test(s || "");
+const hasQuote = (s) => /[“"][^”"]{3,}[”"]/.test(s || "");
+const citeName = () => { const a = val("src_author"); if (!a) return ""; return a.includes(",") ? a.split(",")[0].trim() : a.replace(/\.$/, ""); };
+const citeDate = () => val("src_date") || "n.d.";
+const inText = () => citeName() ? `(${citeName()}, ${citeDate()})` : "(Author, year)";
+function apaRef(html = true) {
+  const a = val("src_author"), d = val("src_date") || "n.d.", t = val("src_title"), s = val("src_site"), u = val("src_url");
+  if (!a && !t && !u) return "";
+  const title = html ? `<i>${esc(t || "Title of page")}</i>` : (t || "Title of page");
+  const site = s && s.replace(/\.$/, "") !== a.replace(/\.$/, "") ? ` ${html ? esc(s) : s}.` : "";
+  const A = html ? esc(a || "Author") : (a || "Author");
+  return `${A.replace(/\.$/, "")}. (${html ? esc(d) : d}). ${title}.${site} ${html ? esc(u) : u}`.trim();
+}
+const para = (keys) => keys.map(val).filter(Boolean).join(" ");
+
+/* ---------- step content ---------- */
+const S = [];
+function step(o) { S.push(o); }
+
+step({ part: "Start", title: "What you’ll build", done: () => !!D._started,
+  html: () => `
+  <div class="kicker">Start here</div>
+  <h2>Two gaps, two paragraphs</h2>
+  ${NOTE ? `<div class="note"><b>Note from your instructor:</b><br>${esc(NOTE).replace(/\n/g, "<br>")}</div>` : ""}
+  <p>Your drafts already have a thesis, quotations from “Joy,” and (for most of you) a second source. Two goals from the checklist are still missing from every draft:</p>
+  <div class="why"><b>Gap 1 · Credibility from outside the essay.</b> The checklist asks you to analyze Smith’s background and credibility <i>and</i> to cite the source where you learned about her background, education, and experience.<br><br>
+  <b>Gap 2 · Worldview.</b> The checklist asks for examples and analysis of the author’s worldview: the beliefs underneath her claim.</div>
+  <p>By the end you will have <b>a credibility paragraph</b>, <b>a worldview paragraph</b>, and <b>a reference entry</b> to paste into your essay. You’ll build each paragraph with CSET: <span class="cset">C</span>Claim <span class="cset">S</span>Set-up <span class="cset">E</span>Evidence <span class="cset">T</span>Tie-in.</p>
+  <p>Have your copy of “Joy” and your second source open. Plan on about 45 minutes. You can stop and come back any time with your name and PIN.</p>`,
+  after: () => { D._started = true; } });
+
+/* ---- Part 1 ---- */
+step({ part: "Gap 1 · Credibility", title: "Inside or outside the essay?", done: () => sortDone("q1"),
+  html: () => `
+  <div class="kicker">Gap 1 · Step 1 of 5</div>
+  <h2>Inside or outside the essay?</h2>
+  <div class="why"><b>How the gap happened:</b> In the drafts, credibility came only from <i>inside</i> “Joy”: “she shares personal experiences,” “she’s honest,” “she’s a respected author.” Those are real points, but the checklist also wants evidence from <i>outside</i> the essay: who Smith is, what she has studied and done, and where she publishes, taken from a source you cite.</div>
+  <p>Sort each piece of credibility evidence. Is it something a reader learns <b>inside</b> “Joy,” or something you’d need an <b>outside</b> source to know?</p>
+  ${sortHTML("q1", Q1, ["Inside the essay", "Outside source"])}`,
+  bind: () => sortBind("q1", Q1) });
+
+step({ part: "Gap 1 · Credibility", title: "Find a source about Smith", done: () => val("src_author") && val("src_title") && /^https?:\/\//i.test(val("src_url")),
+  html: () => `
+  <div class="kicker">Gap 1 · Step 2 of 5</div>
+  <h2>Find a source about Smith</h2>
+  <p>Find <b>one</b> reliable page that describes Zadie Smith’s education, career, and publications. Good places to start:</p>
+  <ul class="links">
+    <li><a href="https://literature.britishcouncil.org/writer/zadie-smith" target="_blank" rel="noopener">British Council Literature: writer profile</a></li>
+    <li><a href="https://www.britannica.com/biography/Zadie-Smith" target="_blank" rel="noopener">Encyclopaedia Britannica: biography</a></li>
+    <li>The Del Tech Library databases (search “Zadie Smith” for a biography or literary reference entry)</li>
+  </ul>
+  <div class="why"><b>Wikipedia?</b> Use it to find leads, but don’t cite it as your source. Follow its footnotes to a source you can cite.</div>
+  <h4>Record your source</h4>
+  <label for="src_author">Who published it? <span class="hint">An organization (British Council) or a person, written Last, F. M.</span></label>
+  <input type="text" data-k="src_author" id="src_author">
+  <div class="row">
+    <div><label for="src_date">Year <span class="hint">or n.d. if there’s no date</span></label><input type="text" data-k="src_date" id="src_date" placeholder="n.d."></div>
+    <div><label for="src_site">Website name <span class="hint">skip it if it’s the same as the publisher</span></label><input type="text" data-k="src_site" id="src_site"></div>
+  </div>
+  <label for="src_title">Title of the page or entry</label>
+  <input type="text" data-k="src_title" id="src_title">
+  <label for="src_url">URL</label>
+  <input type="url" data-k="src_url" id="src_url" placeholder="https://">
+  <h4>Your APA reference entry</h4>
+  <div class="preview ref" id="refprev"></div>
+  <p class="hint" style="margin-top:8px">Your in-text citation will be <b id="itprev"></b>. Check capitalization: in APA, only the first word of the title (and proper nouns, like Zadie Smith) is capitalized.</p>
+  <ul class="checks" id="chk"></ul>`,
+  live: () => {
+    $("#refprev").innerHTML = apaRef() || "Fill in the boxes above and your reference entry appears here.";
+    $("#refprev").classList.toggle("empty", !apaRef());
+    $("#itprev").textContent = inText();
+    checks([
+      [!!val("src_author"), "Publisher or author recorded"],
+      [!!val("src_title"), "Page title recorded"],
+      [/^https?:\/\//i.test(val("src_url")), "URL starts with https://"],
+      [!/wikipedia/i.test(val("src_url") + val("src_site")), "Not Wikipedia"],
+    ]);
+  } });
+
+step({ part: "Gap 1 · Credibility", title: "Collect the facts", done: () => ["f_edu", "f_career", "f_pubs", "f_venue"].filter((k) => words(val(k)) >= 4).length >= 3,
+  html: () => `
+  <div class="kicker">Gap 1 · Step 3 of 5</div>
+  <h2>Collect the facts</h2>
+  <p>Read your source and note what it says. Write each fact <b>in your own words</b>. Don’t copy sentences. Fill in at least three.</p>
+  <label for="f_edu">Education</label><p class="hint">Where did she study, and what? When did she finish?</p><textarea data-k="f_edu" id="f_edu"></textarea>
+  <label for="f_career">Career</label><p class="hint">What does she do for a living? Where does she teach, and since when?</p><textarea data-k="f_career" id="f_career"></textarea>
+  <label for="f_pubs">Publications</label><p class="hint">Her best-known novels and her essay collections. Which collection includes “Joy”?</p><textarea data-k="f_pubs" id="f_pubs"></textarea>
+  <label for="f_venue">Where she publishes</label><p class="hint">Which magazines does she write for? What does publishing in <i>The New York Review of Books</i> suggest to a reader?</p><textarea data-k="f_venue" id="f_venue"></textarea>
+  <label for="f_other">Anything else that bears on an essay about joy? <span class="hint">(optional)</span></label><textarea data-k="f_other" id="f_other"></textarea>
+  <ul class="checks" id="chk"></ul>`,
+  live: () => checks([
+    [["f_edu", "f_career", "f_pubs", "f_venue"].filter((k) => words(val(k)) >= 4).length >= 3, "At least three facts noted"],
+    [!/[“"][^”"]{60,}[”"]/.test(["f_edu", "f_career", "f_pubs", "f_venue"].map(val).join(" ")), "In your own words (no long copied passages)"],
+  ]) });
+
+step({ part: "Gap 1 · Credibility", title: "Judge the credentials", done: () => !!val("cred_verdict") && words(val("cred_why")) >= 25,
+  html: () => `
+  <div class="kicker">Gap 1 · Step 4 of 5</div>
+  <h2>Judge the credentials</h2>
+  <div class="why"><b>Listing facts isn’t evaluating.</b> Evaluation asks what kind of authority these facts give Smith <i>for this particular essay</i>. “Joy” is a personal essay about emotion, and her evidence is her own experience. Her training is in literature and writing, not psychology or neuroscience.</div>
+  <p>Based on the facts you collected, Smith’s background mostly…</p>
+  <div class="radio">
+    ${[["strengthens", "strengthens her argument about joy"], ["limits", "limits her argument about joy"], ["both", "does both: it strengthens one kind of authority and limits another"]].map(([v, t]) => `<label><input type="radio" name="cred_verdict" value="${v}" ${D.cred_verdict === v ? "checked" : ""}> ${t}</label>`).join("")}
+  </div>
+  <label for="cred_why">Explain why, in 2–4 sentences</label>
+  <p class="hint">What can a writer like Smith be trusted to do well? What can her background <i>not</i> prove? Name at least one fact from your source.</p>
+  <textarea data-k="cred_why" id="cred_why" style="min-height:120px"></textarea>
+  <ul class="checks" id="chk"></ul>`,
+  bind: () => document.querySelectorAll('input[name=cred_verdict]').forEach((r) => r.onchange = () => { D.cred_verdict = r.value; changed(); }),
+  live: () => checks([[!!val("cred_verdict"), "Verdict chosen"], [words(val("cred_why")) >= 25, `At least 25 words (${words(val("cred_why"))} so far)`]]) });
+
+step({ part: "Gap 1 · Credibility", title: "Build the credibility paragraph", done: () => credChecks().every((c) => c[0]),
+  html: () => `
+  <div class="kicker">Gap 1 · Step 5 of 5</div>
+  <h2>Build your credibility paragraph</h2>
+  <p>Put Steps 2–4 together. Your notes are shown under each box so you can draw on them.</p>
+  ${csetBox("c1", "C", "Claim", "Your topic sentence: a judgment about Smith’s credibility.", ["Smith’s credibility rests on more than her honesty;", "Outside the essay, Smith’s background", "Smith writes about joy with the authority of"], "")}
+  ${csetBox("c2", "S", "Set-up", "Introduce your source so the reader knows where the facts come from.", [`According to ${citeName() || "my source"},`.replace("my source","[your source]"), "A biography of Smith shows that", "Smith’s career as a"], "")}
+  ${csetBox("c3", "E", "Evidence", `Paraphrase two or three facts and end with your citation: <b>${esc(inText())}</b>`, [], factsHint())}
+  ${csetBox("c4", "T", "Tie-in", "Evaluate: what do these credentials let her claim about joy, and what can’t they prove?", ["These credentials make her", "However, because her training is in", "As a result, readers can trust her"], val("cred_why") ? "Your Step 4 judgment: " + esc(val("cred_why")) : "")}
+  <h4>Your paragraph</h4>
+  <div class="preview" id="pv"></div>
+  <ul class="checks" id="chk"></ul>`,
+  bind: () => starterBind(),
+  live: () => { pv(["c1", "c2", "c3", "c4"]); checks(credChecks()); } });
+
+/* ---- Part 2 ---- */
+step({ part: "Gap 2 · Worldview", title: "Claim or worldview?", done: () => sortDone("q2"),
+  html: () => `
+  <div class="kicker">Gap 2 · Step 1 of 5</div>
+  <h2>Claim or worldview?</h2>
+  <div class="why"><b>How the gap happened:</b> The drafts explain <i>what</i> Smith argues: pleasure and joy are different, and joy is rare and risky. That is her <b>claim</b>. Her <b>worldview</b> is underneath it: her beliefs about what matters, what people are like, and what makes a life good. A claim is what she argues. A worldview is what she has to believe for that argument to make sense to her.</div>
+  <p>Sort each statement. Is it something Smith <b>argues</b> on the page, or a <b>belief underneath</b> the argument?</p>
+  ${sortHTML("q2", Q2, ["Claim", "Worldview"])}`,
+  bind: () => sortBind("q2", Q2) });
+
+step({ part: "Gap 2 · Worldview", title: "Hunt for clues", done: () => ["a", "b", "c"].filter((x) => val("clue_" + x + "_q") && words(val("clue_" + x + "_m")) >= 12).length >= 2,
+  html: () => `
+  <div class="kicker">Gap 2 · Step 2 of 5</div>
+  <h2>Hunt for clues in “Joy”</h2>
+  <p>A worldview usually isn’t stated outright. You infer it from moments where the writer reveals what she values. Find <b>at least two</b> of these spots in your copy of “Joy.” For each one, copy a short phrase (under 15 words) with its citation, then explain what it shows Smith believes.</p>
+  ${clueBox("a", "Clue A · Other people", "Early on, Smith names one of her biggest daily pleasures: other people’s faces. Find the passage.", "What does her pleasure in strangers’ faces suggest she believes about people and about paying attention?")}
+  ${clueBox("b", "Clue B · People and animals", "Near the end, she compares people with animals and what animals “sensibly” choose. Find the line.", "What does this suggest she believes makes humans different, and is that difference a burden or a gift?")}
+  ${clueBox("c", "Clue C · The last question", "The essay ends on a question rather than an answer. Find it.", "What does ending this way suggest she believes about joy, loss, and a life worth living?")}
+  <ul class="checks" id="chk"></ul>`,
+  live: () => checks([
+    [["a", "b", "c"].filter((x) => val("clue_" + x + "_q") && words(val("clue_" + x + "_m")) >= 12).length >= 2, "At least two clues completed"],
+    [["a", "b", "c"].every((x) => !val("clue_" + x + "_q") || hasCite(val("clue_" + x + "_q"))), "Each phrase has a citation, e.g., (Smith, 2013, p. 4)"],
+    [["a", "b", "c"].every((x) => words(val("clue_" + x + "_q").replace(/\([^)]*\)/g, "")) <= 15), "Each copied phrase is 15 words or fewer"],
+  ]) });
+
+step({ part: "Gap 2 · Worldview", title: "Name her worldview", done: () => words(val("wv_sentence")) >= 15 && /smith/i.test(val("wv_sentence")),
+  html: () => `
+  <div class="kicker">Gap 2 · Step 3 of 5</div>
+  <h2>Name her worldview in one sentence</h2>
+  <p>Look across your clues. What belief connects them? Write <b>one sentence</b> that states Smith’s worldview. A good worldview sentence names a belief about people or about a good life, not a summary of the essay.</p>
+  <div class="why"><b>Not quite:</b> “Smith thinks joy is different from pleasure.” (That’s her claim.)<br><b>Closer:</b> “Smith’s worldview holds that a life is measured by what people are willing to risk for one another.”<br><span class="hint">Don’t copy the example. Build yours from your own clues.</span></div>
+  <label for="wv_sentence">Smith’s worldview</label>
+  <div class="starters">${["Smith’s worldview holds that", "Underneath her claim about joy is the belief that", "Smith assumes that a good life"].map((s) => `<button type="button" data-ins="wv_sentence">${s}</button>`).join("")}</div>
+  <textarea data-k="wv_sentence" id="wv_sentence"></textarea>
+  <ul class="checks" id="chk"></ul>`,
+  bind: () => starterBind(),
+  live: () => checks([[/smith/i.test(val("wv_sentence")), "Names Smith"], [words(val("wv_sentence")) >= 15, `At least 15 words (${words(val("wv_sentence"))} so far)`], [!/\bjoy (is|and) (different|not the same)/i.test(val("wv_sentence")), "States a belief, not just her claim"]]) });
+
+step({ part: "Gap 2 · Worldview", title: "Test it", done: () => val("r4_author") && val("wv_r4") && words(val("wv_r4_why")) >= 25 && words(val("wv_limits")) >= 15,
+  html: () => `
+  <div class="kicker">Gap 2 · Step 4 of 5</div>
+  <h2>Test the worldview</h2>
+  <div class="why"><b>Evaluation, not description.</b> A worldview can make an argument stronger (it’s honest, humane, widely shared) or narrower (it fits some lives better than others). Your second source is the natural test.</div>
+  <div class="row">
+    <div><label for="r4_author">Your second source: author’s last name</label><input type="text" data-k="r4_author" id="r4_author" placeholder="e.g., Lewis"></div>
+    <div><label for="r4_year">Year</label><input type="text" data-k="r4_year" id="r4_year" placeholder="e.g., 1961"></div>
+  </div>
+  <label for="r4_title">Title of your second source</label><input type="text" data-k="r4_title" id="r4_title">
+  <p style="margin-top:16px">Your second source…</p>
+  <div class="radio">
+    ${[["shares", "shares Smith’s worldview"], ["challenges", "challenges Smith’s worldview"], ["complicates", "complicates it: agrees in part, pushes back in part"]].map(([v, t]) => `<label><input type="radio" name="wv_r4" value="${v}" ${D.wv_r4 === v ? "checked" : ""}> ${t}</label>`).join("")}
+  </div>
+  <label for="wv_r4_why">Explain how, with one specific point from your second source</label>
+  <textarea data-k="wv_r4_why" id="wv_r4_why" style="min-height:110px"></textarea>
+  <label for="wv_limits">Whose life does Smith’s worldview fit best? Whose might it not fit?</label>
+  <p class="hint">Think about her vantage point: a writer and parent with time to reflect on pleasure. Would her worldview hold for someone in a very different situation?</p>
+  <textarea data-k="wv_limits" id="wv_limits"></textarea>
+  <ul class="checks" id="chk"></ul>`,
+  bind: () => document.querySelectorAll('input[name=wv_r4]').forEach((r) => r.onchange = () => { D.wv_r4 = r.value; changed(); }),
+  live: () => checks([[!!val("r4_author"), "Second source named"], [!!val("wv_r4"), "Choice made"], [words(val("wv_r4_why")) >= 25, `Explanation: at least 25 words (${words(val("wv_r4_why"))})`], [words(val("wv_limits")) >= 15, `Limits: at least 15 words (${words(val("wv_limits"))})`]]) });
+
+step({ part: "Gap 2 · Worldview", title: "Build the worldview paragraph", done: () => wvChecks().every((c) => c[0]),
+  html: () => `
+  <div class="kicker">Gap 2 · Step 5 of 5</div>
+  <h2>Build your worldview paragraph</h2>
+  ${csetBox("w1", "C", "Claim", "Topic sentence: state Smith’s worldview and your judgment of it.", ["Underneath Smith’s argument lies a worldview that", "Smith’s worldview, that"], val("wv_sentence") ? "Your Step 3 sentence: " + esc(val("wv_sentence")) : "")}
+  ${csetBox("w2", "S", "Set-up", "Lead into your quotation: where in the essay, and what is happening?", ["Near the end of the essay, Smith", "When Smith describes", "This belief surfaces when"], "")}
+  ${csetBox("w3", "E", "Evidence", "Quote one clue from “Joy” with its citation, then explain what it reveals.", [], clueHint())}
+  ${csetBox("w4", "T", "Tie-in", `Evaluate: does this worldview strengthen or narrow her argument? Bring in ${val("r4_author") ? esc(val("r4_author")) : "your second source"}.`, val("r4_author") ? [`${val("r4_author")} (${val("r4_year") || "year"}) offers a test of this belief:`, "This worldview strengthens her argument because", "However, this worldview fits best for"] : ["This worldview strengthens her argument because", "However, this worldview fits best for"], val("wv_r4_why") ? "Your Step 4 notes: " + esc(val("wv_r4_why")) : "")}
+  <h4>Your paragraph</h4>
+  <div class="preview" id="pv"></div>
+  <ul class="checks" id="chk"></ul>`,
+  bind: () => starterBind(),
+  live: () => { pv(["w1", "w2", "w3", "w4"]); checks(wvChecks()); } });
+
+step({ part: "Finish", title: "Finish and submit", done: () => !!D._complete,
+  html: () => {
+    const c = para(["c1", "c2", "c3", "c4"]), w = para(["w1", "w2", "w3", "w4"]);
+    const missing = S.slice(0, -1).map((s, i) => [s, i]).filter(([s]) => !s.done()).map(([s, i]) => `<li><a href="#" data-go="${i}">${esc(s.title)}</a></li>`).join("");
+    return `
+  <div class="kicker">Finish</div>
+  <h2>Your two paragraphs and reference</h2>
+  ${missing ? `<div class="note"><b>Still to finish:</b><ul style="margin:6px 0 0">${missing}</ul></div>` : ""}
+  <h4>Credibility paragraph</h4><div class="preview ${c ? "" : "empty"}">${c ? esc(c) : "Not written yet."}</div>
+  <h4>Worldview paragraph</h4><div class="preview ${w ? "" : "empty"}">${w ? esc(w) : "Not written yet."}</div>
+  <h4>Reference entry (add it to your References page in alphabetical order)</h4><div class="preview ref ${apaRef() ? "" : "empty"}">${apaRef() || "No source recorded yet."}</div>
+  <div class="why" style="margin-top:18px"><b>Where these go in your essay:</b> Put the credibility paragraph in your credibility section, and place the worldview paragraph after your language section or before your evidence section, whichever fits your thesis. Then reread your thesis: does its blueprint still match the essay?</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+    <button class="btn ghost" id="copyall">Copy everything</button>
+    <button class="btn ghost" id="dl">Download as a text file</button>
+    <button class="btn green" id="submit" ${missing ? "disabled" : ""}>${D._complete ? "Submitted ✓ (submit again to update)" : "Submit to my instructor"}</button>
+  </div>
+  <p class="hint" id="copied" style="margin-top:8px"></p>`; },
+  bind: () => {
+    document.querySelectorAll("[data-go]").forEach((a) => a.onclick = (e) => { e.preventDefault(); go(+a.dataset.go); });
+    const txt = () => `${ME.name}\n\nCREDIBILITY PARAGRAPH\n${para(["c1", "c2", "c3", "c4"])}\n\nWORLDVIEW PARAGRAPH\n${para(["w1", "w2", "w3", "w4"])}\n\nREFERENCE\n${apaRef(false)}\n`;
+    $("#copyall").onclick = async () => { try { await navigator.clipboard.writeText(txt()); $("#copied").textContent = "Copied. Paste into your essay and format the reference with a hanging indent."; } catch (e) { $("#copied").textContent = "Your browser blocked copying. Use Download instead."; } };
+    $("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt()], { type: "text/plain" })); a.download = "CE-coach-" + ME.name.replace(/\s+/g, "-") + ".txt"; a.click(); };
+    $("#submit").onclick = () => { D._complete = true; save(true); render(); };
+  } });
+
+/* ---------- quiz data ---------- */
+const Q1 = [
+  ["She admits the club night may only have imitated joy.", 0, "Inside. You learn this by reading “Joy.” It shows honesty, a credibility point the drafts already make well."],
+  ["She studied English at Cambridge University.", 1, "Outside. Nothing in “Joy” tells you this. You need a cited source."],
+  ["She has taught fiction at New York University since 2010.", 1, "Outside. A biographical source tells you this, and it shows a career spent studying how writing works."],
+  ["She tells detailed stories about her own child and marriage.", 0, "Inside. Her personal anecdotes are evidence on the page."],
+  ["Her essays are collected in books such as Feel Free (2018).", 1, "Outside. You learn about her publishing record from a source about her, not from the essay."],
+  ["She asks readers questions about their own experiences.", 0, "Inside. That’s a choice of language and style you can see in the essay."],
+];
+const Q2 = [
+  ["Pleasure and joy are two different feelings.", 0, "Claim. This is what the essay argues outright."],
+  ["Loving someone is worth the pain of one day losing them.", 1, "Worldview. Smith never proves this; she has to believe it for her argument about joy to hold together."],
+  ["A pineapple popsicle is a pleasure.", 0, "Claim, or an example supporting one. It’s on the page."],
+  ["Other people, even strangers, are a source of meaning.", 1, "Worldview. It sits underneath her pleasure in watching faces."],
+  ["A full human life means being open to fear and loss.", 1, "Worldview. A belief about what a good life requires."],
+  ["Joy is rarer than pleasure.", 0, "Claim. She states and illustrates it directly."],
+];
+
+/* ---------- UI builders ---------- */
+function sortHTML(id, Q, labels) {
+  const ans = D[id] || {};
+  return Q.map(([s, a, why], i) => {
+    const p = ans[i];
+    return `<div class="sort"><div class="stmt">${i + 1}. ${esc(s)}</div><div class="opts">${labels.map((l, j) => `<button type="button" data-q="${i}" data-a="${j}" class="${p === j ? "pick" : ""}">${l}</button>`).join("")}</div>${p === undefined ? "" : `<div class="fb ${p === a ? "ok" : "no"}">${p === a ? "Right. " : "Not quite. "}${esc(why)}</div>`}</div>`;
+  }).join("") + `<p class="hint" id="score"></p>`;
+}
+function sortBind(id, Q) {
+  document.querySelectorAll(".sort button").forEach((b) => b.onclick = () => {
+    D[id] = D[id] || {}; D[id][b.dataset.q] = +b.dataset.a; changed(); render();
+  });
+  const ans = D[id] || {}, n = Object.keys(ans).length, right = Q.filter((q, i) => ans[i] === q[1]).length;
+  if (n) $("#score").textContent = `${right} of ${n} correct so far${n === Q.length ? ". Done. Read any “Not quite” notes, then go on." : "."}`;
+}
+const sortDone = (id) => Object.keys(D[id] || {}).length >= (id === "q1" ? Q1 : Q2).length;
+function csetBox(k, L, name, hint, starters, note) {
+  return `<label for="${k}"><span class="cset">${L}</span>${name}</label><p class="hint">${hint}</p>
+  ${starters.length ? `<div class="starters">${starters.map((s) => `<button type="button" data-ins="${k}">${esc(s)}</button>`).join("")}</div>` : ""}
+  <textarea data-k="${k}" id="${k}"></textarea>${note ? `<p class="hint" style="margin-top:4px">${note}</p>` : ""}`;
+}
+function clueBox(x, title, where, ask) {
+  return `<div class="clue"><h4>${title}</h4><p class="hint">${where}</p>
+  <label for="clue_${x}_q">Short phrase with citation</label><input type="text" data-k="clue_${x}_q" id="clue_${x}_q" placeholder='“…” (Smith, 2013, p. __)'>
+  <label for="clue_${x}_m">What does it show Smith believes?</label><p class="hint">${ask}</p><textarea data-k="clue_${x}_m" id="clue_${x}_m"></textarea></div>`;
+}
+function factsHint() {
+  const f = [["Education", "f_edu"], ["Career", "f_career"], ["Publications", "f_pubs"], ["Where she publishes", "f_venue"]].filter(([, k]) => val(k));
+  return f.length ? "Your notes: " + f.map(([n, k]) => `<b>${n}:</b> ${esc(val(k))}`).join(" · ") : "Your Step 3 facts will appear here.";
+}
+function clueHint() {
+  const f = ["a", "b", "c"].filter((x) => val("clue_" + x + "_q"));
+  return f.length ? "Your clues: " + f.map((x) => `${esc(val("clue_" + x + "_q"))}: ${esc(val("clue_" + x + "_m"))}`).join(" · ") : "Your Step 2 clues will appear here.";
+}
+function starterBind() {
+  document.querySelectorAll("[data-ins]").forEach((b) => b.onclick = () => {
+    const k = b.dataset.ins, t = $("#" + k);
+    t.value = (t.value.trim() ? t.value.trim() + " " : "") + b.textContent + " ";
+    D[k] = t.value; t.focus(); t.setSelectionRange(t.value.length, t.value.length); changed(); live();
+  });
+}
+function pv(keys) { const p = para(keys); $("#pv").textContent = p || "Your paragraph builds here as you type."; $("#pv").classList.toggle("empty", !p); }
+function checks(list) { const el = $("#chk"); if (el) el.innerHTML = list.map(([ok, t]) => `<li class="${ok ? "ok" : ""}">${t}</li>`).join(""); }
+
+function credChecks() {
+  const all = para(["c1", "c2", "c3", "c4"]), fp = firstPerson(all), nm = citeName();
+  return [
+    [/smith/i.test(val("c1")) && /credib|authorit|trust|expert|background|qualif/i.test(val("c1")), "Claim names Smith and makes a judgment about her credibility"],
+    [words(val("c2")) >= 4, "Set-up introduces your outside source"],
+    [hasCite(val("c3")) && (!nm || val("c3").toLowerCase().includes(nm.toLowerCase().split(" ")[0])), `Evidence ends with your citation ${esc(inText())}`],
+    [!hasQuote(val("c3")) || words(val("c3").match(/[“"][^”"]*[”"]/g).join(" ")) < 15, "Evidence is mostly paraphrase, in your own words"],
+    [/joy|argument|claim|essay|evidence/i.test(val("c4")) && words(val("c4")) >= 15, "Tie-in connects her background to her argument about joy (15+ words)"],
+    [fp.length === 0, fp.length ? `Third person only. Found: ${fp.join(", ")}` : "Third person only"],
+    [words(all) >= 80, `Paragraph is developed: 80+ words (${words(all)} so far)`],
+  ];
+}
+function wvChecks() {
+  const all = para(["w1", "w2", "w3", "w4"]), fp = firstPerson(all), r4 = val("r4_author");
+  return [
+    [/smith/i.test(val("w1")) && /worldview|belie|assum|value/i.test(val("w1")), "Claim names Smith’s worldview (a belief or value)"],
+    [words(val("w2")) >= 5, "Set-up leads into the quotation"],
+    [hasQuote(val("w3")) && hasCite(val("w3")), "Evidence quotes “Joy” with a citation"],
+    [words(val("w3").replace(/[“"][^”"]*[”"]/g, "").replace(/\([^)]*\)/g, "")) >= 12, "Evidence explains the quotation in your own words"],
+    [!!r4 && val("w4").toLowerCase().includes(r4.toLowerCase().split(/[ ,]/)[0]), r4 ? `Tie-in brings in ${esc(r4)}` : "Tie-in brings in your second source (name it in Step 4)"],
+    [/strength|narrow|limit|weak|convinc|persuas|effective/i.test(val("w4")), "Tie-in evaluates: strengthens or narrows her argument"],
+    [fp.length === 0, fp.length ? `Third person only. Found: ${fp.join(", ")}` : "Third person only"],
+    [words(all) >= 80, `Paragraph is developed: 80+ words (${words(all)} so far)`],
+  ];
+}
+
+/* ---------- render / nav ---------- */
+function progress() { return Math.round(100 * S.filter((s) => s.done()).length / S.length); }
+function renderNav() {
+  let html = "", part = "";
+  S.forEach((s, i) => {
+    if (s.part !== part) { part = s.part; html += `<h3>${esc(part)}</h3>`; }
+    html += `<button class="${i === cur ? "on" : ""} ${s.done() ? "done" : ""}" data-i="${i}"><span class="dot">${s.done() ? "✓" : ""}</span><span>${esc(s.title)}</span></button>`;
+  });
+  $("#navlist").innerHTML = html;
+  document.querySelectorAll("#navlist button").forEach((b) => b.onclick = () => go(+b.dataset.i));
+  const p = progress(); $("#barfill").style.width = p + "%"; $("#pct").textContent = `${p}% complete · Step ${cur + 1} of ${S.length}`;
+}
+function render() {
+  const s = S[cur];
+  $("#stage").innerHTML = s.html() + `<div class="navbtns"><button class="btn ghost" id="prev" ${cur === 0 ? "disabled" : ""}>← Back</button>${cur < S.length - 1 ? `<button class="btn" id="next">Next →</button>` : ""}</div>`;
+  document.querySelectorAll("[data-k]").forEach((el) => { el.value = D[el.dataset.k] || ""; el.oninput = () => { D[el.dataset.k] = el.value; changed(); live(); }; });
+  s.bind && s.bind();
+  $("#prev").onclick = () => go(cur - 1);
+  if ($("#next")) $("#next").onclick = () => { s.after && s.after(); changed(); go(cur + 1); };
+  live(); renderNav();
+}
+function live() { S[cur].live && S[cur].live(); renderNav(); }
+function go(i) { cur = Math.max(0, Math.min(S.length - 1, i)); D._step = cur; changed(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+/* ---------- saving ---------- */
+function stateLabel(t) { const e = $("#saveState"); e.hidden = false; e.textContent = t; }
+function changed() { lsSet(D); stateLabel("Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(() => save(false), 1200); }
+async function save(complete) {
+  lsSet(D);
+  if (DEMO) { stateLabel("Demo mode: saved on this device"); return; }
+  try {
+    const r = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: ME.name, pin: ME.pin, data: D, progress: progress(), complete }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Save failed");
+    stateLabel("Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+  } catch (e) { stateLabel("Saved on this device only. Check your connection."); }
+}
+window.addEventListener("beforeunload", () => { if (!DEMO && ME.name) navigator.sendBeacon && navigator.sendBeacon("/api/save", new Blob([JSON.stringify({ name: ME.name, pin: ME.pin, data: D, progress: progress() })], { type: "application/json" })); });
+
+/* ---------- sign in ---------- */
+async function signIn() {
+  const name = $("#lname").value.trim().replace(/\s+/g, " "), pin = $("#lpin").value.trim();
+  $("#lerr").textContent = "";
+  if (name.split(" ").length < 2) return $("#lerr").textContent = "Please enter your first and last name.";
+  if (!/^\d{4}$/.test(pin)) return $("#lerr").textContent = "Your PIN must be exactly 4 digits.";
+  ME = { name, pin };
+  if (DEMO) { D = lsGet() || {}; }
+  else {
+    $("#lgo").disabled = true;
+    try {
+      const r = await fetch("/api/load", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, pin }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Sign-in failed.");
+      const local = lsGet();
+      D = j.data && Object.keys(j.data).length ? j.data : (local || {});
+      NOTE = j.note || "";
+    } catch (e) { $("#lgo").disabled = false; return $("#lerr").textContent = e.message; }
+  }
+  $("#login").hidden = true; $("#app").hidden = false;
+  $("#who").textContent = name + (DEMO ? " · demo" : "");
+  cur = Math.min(D._step || 0, S.length - 1);
+  render();
+}
+$("#lgo").onclick = signIn;
+$("#navtoggle").onclick = () => $("#navlist").classList.toggle("open");
+$("#lpin").addEventListener("keydown", (e) => { if (e.key === "Enter") signIn(); });
+</script>
+</body>
+</html>

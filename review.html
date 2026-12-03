@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CE Coach: Instructor Review</title>
+<style>
+  :root{--blue:#004B87;--blue-2:#E6EEF6;--green:#008542;--green-2:#E5F4EC;--ink:#1B2430;--muted:#5A6573;--line:#D6DDE5;--warn:#9A5B00;--warn-2:#FFF4E0}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 "Segoe UI",Calibri,Arial,sans-serif;color:var(--ink)}
+  header{background:var(--blue);color:#fff;padding:14px 22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  header h1{font:700 20px Cambria,serif;margin:0;flex:1}
+  .btn{border:0;border-radius:8px;padding:8px 14px;font:600 14px inherit;cursor:pointer;background:var(--blue);color:#fff}
+  .btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+  .btn.small{padding:4px 10px;font-size:13px}
+  header .btn{background:#fff;color:var(--blue)}
+  .wrap{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 56px)}
+  aside{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 56px)}
+  .stu{padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+  .stu:hover{background:var(--blue-2)} .stu.on{background:var(--blue);color:#fff}
+  .stu .meta{font-size:12px;opacity:.8}
+  .bar{height:6px;background:var(--blue-2);border-radius:4px;overflow:hidden;margin-top:5px}
+  .bar i{display:block;height:100%;background:var(--green)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;background:var(--green-2);color:#0B5A31;margin-left:6px}
+  main{padding:22px 28px;overflow:auto;max-height:calc(100vh - 56px)}
+  h2{font:700 24px Cambria,serif;color:var(--blue);margin:0 0 4px}
+  h3{font:700 17px Cambria,serif;color:var(--blue);margin:22px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  .p{font-family:"Times New Roman",serif;font-size:16px;line-height:1.65;background:#FAFCFB;border-left:4px solid var(--green);padding:10px 14px;white-space:pre-wrap}
+  .p.empty{color:var(--muted);font-family:inherit;font-size:14px;border-left-color:var(--line)}
+  dl{display:grid;grid-template-columns:200px 1fr;gap:4px 14px;margin:0}
+  dt{font-weight:600;color:var(--muted)} dd{margin:0;white-space:pre-wrap}
+  textarea{width:100%;min-height:90px;padding:10px;border:1.5px solid var(--line);border-radius:8px;font-family:inherit;font-size:15px;line-height:1.45}
+  #gate{max-width:420px;margin:80px auto;padding:0 20px}
+  #gate input{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:8px;font-size:16px;margin:8px 0 14px}
+  .err{color:#B3261E;min-height:20px}
+  .summary{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 4px;color:var(--muted);font-size:14px}
+  .ref{padding-left:30px;text-indent:-30px}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header><h1>CE Coach · Instructor Review</h1><span id="count"></span><button class="btn" id="csv" hidden>Download CSV</button><button class="btn" id="refresh" hidden>Refresh</button></header>
+
+<section id="gate">
+  <h2>Instructor sign-in</h2>
+  <p class="muted">Enter the TEACHER_KEY you set in Vercel.</p>
+  <input type="password" id="key" placeholder="Instructor key">
+  <button class="btn" id="enter">Open</button>
+  <div class="err" id="gerr"></div>
+</section>
+
+<div class="wrap" id="app" hidden>
+  <aside id="list"></aside>
+  <main id="detail"><p class="muted">Choose a student.</p></main>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let KEY = "", ROWS = [], sel = null;
+try { KEY = sessionStorage.getItem("cecoach-key") || ""; } catch (e) {}
+
+async function api(method, body) {
+  const r = await fetch("/api/review", { method, headers: { "x-teacher-key": KEY, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || "Request failed"); return j;
+}
+async function load() {
+  const j = await api("GET"); ROWS = j.students;
+  $("#gate").hidden = true; $("#app").hidden = false; $("#csv").hidden = false; $("#refresh").hidden = false;
+  $("#count").textContent = `${ROWS.length} student${ROWS.length === 1 ? "" : "s"} · ${ROWS.filter((r) => r.complete).length} submitted`;
+  list(); if (sel) show(sel);
+}
+const P = (d, ks) => ks.map((k) => (d[k] || "").trim()).filter(Boolean).join(" ");
+const when = (t) => t ? new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+function ref(d) {
+  const a = (d.src_author || "").trim(); if (!a && !d.src_title) return "";
+  const s = (d.src_site || "").trim();
+  return `${esc(a.replace(/\.$/, ""))}. (${esc(d.src_date || "n.d.")}). <i>${esc(d.src_title || "")}</i>.${s && s !== a ? " " + esc(s) + "." : ""} ${esc(d.src_url || "")}`;
+}
+function list() {
+  $("#list").innerHTML = ROWS.map((r) => `<div class="stu ${sel === r.slug ? "on" : ""}" data-s="${r.slug}"><b>${esc(r.name)}</b>${r.complete ? '<span class="tag">Submitted</span>' : ""}<div class="meta">${r.progress || 0}% · last saved ${when(r.updated)}</div><div class="bar"><i style="width:${r.progress || 0}%"></i></div></div>`).join("") || '<p class="muted" style="padding:16px">No students yet.</p>';
+  document.querySelectorAll(".stu").forEach((e) => e.onclick = () => { sel = e.dataset.s; list(); show(sel); });
+}
+function quiz(d, id, n) { const a = d[id] || {}; const key = id === "q1" ? [0,1,1,0,1,0] : [0,1,0,1,1,0]; const k = Object.keys(a).length; return k ? `${key.filter((v, i) => a[i] === v).length}/${n} correct (${k} answered)` : "not started"; }
+function row(t, v) { return `<dt>${t}</dt><dd>${v ? esc(v) : '<span class="muted">(blank)</span>'}</dd>`; }
+function show(slug) {
+  const r = ROWS.find((x) => x.slug === slug); if (!r) return;
+  const d = r.data || {}, c = P(d, ["c1","c2","c3","c4"]), w = P(d, ["w1","w2","w3","w4"]);
+  $("#detail").innerHTML = `
+  <h2>${esc(r.name)}</h2>
+  <div class="summary"><span>${r.progress || 0}% complete</span><span>Started ${when(r.created)}</span><span>Last saved ${when(r.updated)}</span>${r.complete ? `<span>Submitted ${when(r.completedAt)}</span>` : ""}</div>
+  <h3>Credibility paragraph</h3><div class="p ${c ? "" : "empty"}">${c ? esc(c) : "Not written yet."}</div>
+  <h3>Worldview paragraph</h3><div class="p ${w ? "" : "empty"}">${w ? esc(w) : "Not written yet."}</div>
+  <h3>Reference entry</h3><div class="p ref ${ref(d) ? "" : "empty"}">${ref(d) || "No source yet."}</div>
+  <h3>Note to student <span class="muted" style="font:400 13px inherit">(shown when they next sign in)</span></h3>
+  <textarea id="note">${esc(r.note || "")}</textarea>
+  <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="savenote">Save note</button><span class="muted" id="ns"></span>
+  <span style="flex:1"></span><button class="btn small ghost" id="reset">Reset PIN</button><button class="btn small ghost" id="del">Delete record</button></div>
+  <h3>Gap 1 working notes</h3>
+  <dl>${row("Inside/outside sort", quiz(d, "q1", 6))}${row("Education", d.f_edu)}${row("Career", d.f_career)}${row("Publications", d.f_pubs)}${row("Where she publishes", d.f_venue)}${row("Other", d.f_other)}${row("Verdict", d.cred_verdict)}${row("Why", d.cred_why)}</dl>
+  <h3>Gap 2 working notes</h3>
+  <dl>${row("Claim/worldview sort", quiz(d, "q2", 6))}${row("Clue A phrase", d.clue_a_q)}${row("Clue A meaning", d.clue_a_m)}${row("Clue B phrase", d.clue_b_q)}${row("Clue B meaning", d.clue_b_m)}${row("Clue C phrase", d.clue_c_q)}${row("Clue C meaning", d.clue_c_m)}${row("Worldview sentence", d.wv_sentence)}${row("Second source", [d.r4_author, d.r4_year, d.r4_title].filter(Boolean).join(", "))}${row("Relationship", d.wv_r4)}${row("How", d.wv_r4_why)}${row("Limits", d.wv_limits)}</dl>`;
+  $("#savenote").onclick = async () => { try { await api("POST", { action: "note", slug, note: $("#note").value }); r.note = $("#note").value; $("#ns").textContent = "Saved."; } catch (e) { $("#ns").textContent = e.message; } };
+  $("#reset").onclick = async () => { if (!confirm(`Reset ${r.name}'s PIN? Their next sign-in will set a new one.`)) return; await api("POST", { action: "resetPin", slug }); $("#ns").textContent = "PIN reset."; };
+  $("#del").onclick = async () => { if (!confirm(`Delete all of ${r.name}'s work? This can't be undone.`)) return; await api("POST", { action: "delete", slug }); sel = null; $("#detail").innerHTML = '<p class="muted">Deleted.</p>'; load(); };
+}
+function csv() {
+  const cols = ["name","progress","complete","updated","credibility_paragraph","worldview_paragraph","reference","note"];
+  const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const lines = [cols.join(",")].concat(ROWS.map((r) => { const d = r.data || {}; const tmp = document.createElement("div"); tmp.innerHTML = ref(d); return [r.name, r.progress, r.complete ? "yes" : "no", r.updated, P(d,["c1","c2","c3","c4"]), P(d,["w1","w2","w3","w4"]), tmp.textContent, r.note].map(q).join(","); }));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })); a.download = "ce-coach-review.csv"; a.click();
+}
+$("#enter").onclick = async () => { KEY = $("#key").value; try { await load(); try { sessionStorage.setItem("cecoach-key", KEY); } catch (e) {} } catch (e) { $("#gerr").textContent = e.message; } };
+$("#key").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#enter").click(); });
+$("#refresh").onclick = () => load().catch((e) => alert(e.message));
+$("#csv").onclick = csv;
+if (KEY) load().catch(() => {});
+</script>
+</body>
+</html>
