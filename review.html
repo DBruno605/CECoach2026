@@ -79,7 +79,7 @@ function ref(d) {
   return `${esc(a.replace(/\.$/, ""))}. (${esc(d.src_date || "n.d.")}). <i>${esc(d.src_title || "")}</i>.${s && s !== a ? " " + esc(s) + "." : ""} ${esc(d.src_url || "")}`;
 }
 function list() {
-  $("#list").innerHTML = ROWS.map((r) => `<div class="stu ${sel === r.slug ? "on" : ""}" data-s="${r.slug}"><b>${esc(r.name)}</b>${r.complete ? '<span class="tag">Submitted</span>' : ""}<div class="meta">${r.progress || 0}% · last saved ${when(r.updated)}</div><div class="bar"><i style="width:${r.progress || 0}%"></i></div></div>`).join("") || '<p class="muted" style="padding:16px">No students yet.</p>';
+  $("#list").innerHTML = ROWS.map((r) => `<div class="stu ${sel === r.slug ? "on" : ""}" data-s="${r.slug}"><b>${esc(r.name)}</b>${r.complete ? '<span class="tag">Submitted</span>' : ""}<div class="meta">${r.progress || 0}% · ${((r.data||{})._polishOpen||[]).length} polish flag${((r.data||{})._polishOpen||[]).length === 1 ? "" : "s"} · last saved ${when(r.updated)}</div><div class="bar"><i style="width:${r.progress || 0}%"></i></div></div>`).join("") || '<p class="muted" style="padding:16px">No students yet.</p>';
   document.querySelectorAll(".stu").forEach((e) => e.onclick = () => { sel = e.dataset.s; list(); show(sel); });
 }
 function quiz(d, id, n) { const a = d[id] || {}; const key = id === "q1" ? [0,1,1,0,1,0] : [0,1,0,1,1,0]; const k = Object.keys(a).length; return k ? `${key.filter((v, i) => a[i] === v).length}/${n} correct (${k} answered)` : "not started"; }
@@ -93,6 +93,7 @@ function show(slug) {
   <h3>Credibility paragraph</h3><div class="p ${c ? "" : "empty"}">${c ? esc(c) : "Not written yet."}</div>
   <h3>Worldview paragraph</h3><div class="p ${w ? "" : "empty"}">${w ? esc(w) : "Not written yet."}</div>
   <h3>Reference entry</h3><div class="p ref ${ref(d) ? "" : "empty"}">${ref(d) || "No source yet."}</div>
+  <h3>Open polish suggestions <span class="muted" style="font:400 13px inherit">(as of last save)</span></h3>${(d._polishOpen || []).length ? `<ul>${d._polishOpen.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">${d._polishReviewed ? "None." : "Not reached yet."}</p>`}
   <h3>Note to student <span class="muted" style="font:400 13px inherit">(shown when they next sign in)</span></h3>
   <textarea id="note">${esc(r.note || "")}</textarea>
   <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="savenote">Save note</button><span class="muted" id="ns"></span>

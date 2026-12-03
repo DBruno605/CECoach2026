@@ -74,6 +74,9 @@
   .links li{margin:4px 0}
   #login{max-width:520px;margin:50px auto;padding:0 20px}
   .err{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
+  .pflags{list-style:none;padding:0;margin:6px 0 4px}
+  .pflags li{background:var(--warn-2);color:#5C3A00;border-radius:8px;padding:7px 10px;margin:5px 0;font-size:14px;line-height:1.45}
+  .pflags li b{color:var(--warn)}
   .cset{display:inline-block;background:var(--blue);color:#fff;border-radius:4px;padding:0 7px;font:700 13px var(--body);margin-right:6px}
   @media (max-width:860px){.wrap{grid-template-columns:1fr;padding:14px}nav{position:static}#navlist{display:none}#navlist.open{display:block}#navtoggle{display:inline-block!important}.row{grid-template-columns:1fr}.card{padding:20px 18px}}
   #navtoggle{display:none;border:1.5px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;padding:5px 12px;font:600 14px var(--body);cursor:pointer;margin-bottom:6px}
@@ -328,6 +331,28 @@ step({ part: "Gap 2 · Worldview", title: "Build the worldview paragraph", done:
   bind: () => starterBind(),
   live: () => { pv(["w1", "w2", "w3", "w4"]); checks(wvChecks()); } });
 
+step({ part: "Polish", title: "Polish your paragraphs", done: () => !!D._polishReviewed,
+  html: () => `
+  <div class="kicker">Polish</div>
+  <h2>Polish your paragraphs</h2>
+  <p>Your paragraphs have the right parts. Now make the sentences clear. The coach flags <b>possible</b> problems under each sentence. It can’t read your mind, so some flags may be fine as written. Read each one, decide, and fix what needs fixing. Flags disappear as you fix them.</p>
+  <div class="why"><b>Quick guide.</b> Use a period, a semicolon, or a comma plus <i>and / but / so</i> between two complete sentences. Keep sentences under about 35 words. Put the essay title in quotation marks (“Joy”), and put book and journal titles in <i>italics</i> when you paste into your essay. The period goes after the citation: …worth it” (Smith, 2013, p. 7).</div>
+  <h4>Credibility paragraph</h4>
+  ${["c1", "c2", "c3", "c4"].map((k, i) => polishBox(k, "CSET"[i], ["Claim", "Set-up", "Evidence", "Tie-in"][i])).join("")}
+  <ul class="pflags" id="pf_cred"></ul>
+  <h4>Worldview paragraph</h4>
+  ${["w1", "w2", "w3", "w4"].map((k, i) => polishBox(k, "CSET"[i], ["Claim", "Set-up", "Evidence", "Tie-in"][i])).join("")}
+  <ul class="pflags" id="pf_wv"></ul>
+  <label style="display:flex;gap:8px;align-items:flex-start;margin-top:22px;font-weight:600"><input type="checkbox" id="previewed" ${D._polishReviewed ? "checked" : ""}> I’ve read every suggestion and fixed what needed fixing.</label>
+  <p class="hint" id="pcount" style="margin-top:6px"></p>`,
+  bind: () => { $("#previewed").onchange = (e) => { D._polishReviewed = e.target.checked; changed(); }; },
+  live: () => {
+    let n = 0;
+    ["c1", "c2", "c3", "c4", "w1", "w2", "w3", "w4"].forEach((k) => { const f = polishFlags(val(k), k.endsWith("1")); n += f.length; $("#pf_" + k).innerHTML = f.map((x) => `<li>${x}</li>`).join(""); });
+    [["cred", ["c2", "c3", "c4"]], ["wv", ["w2", "w3", "w4"]]].forEach(([id, ks]) => { const f = transitionFlag(ks); n += f.length; $("#pf_" + id).innerHTML = f.map((x) => `<li>${x}</li>`).join(""); });
+    $("#pcount").textContent = n ? `${n} suggestion${n === 1 ? "" : "s"} still showing.` : "No suggestions showing. Nice work.";
+  } });
+
 step({ part: "Finish", title: "Finish and submit", done: () => !!D._complete,
   html: () => {
     const c = para(["c1", "c2", "c3", "c4"]), w = para(["w1", "w2", "w3", "w4"]);
@@ -442,6 +467,74 @@ function wvChecks() {
   ];
 }
 
+/* ---------- polish checks (suggestions, never grades) ---------- */
+function polishBox(k, L, name) {
+  return `<label for="${k}"><span class="cset">${L}</span>${name}</label><textarea data-k="${k}" id="${k}" style="min-height:70px"></textarea><ul class="pflags" id="pf_${k}"></ul>`;
+}
+const SUBORD = /^(when|while|because|although|though|if|since|after|before|as|unless|once|until|whereas|whether|in|on|at|by|for|with|through|throughout|during|near|according|from|to|of|like|unlike|despite|instead|rather|even|however|therefore|moreover|furthermore|also|still|yet|thus|first|second|third|finally|overall|ultimately|later|earlier|here|there|now|then|[a-z]+ing|[a-z]+ed)\b/i;
+const VERBISH = /^(is|are|was|were|has|have|had|can|will|would|could|should|may|might|must|does|do|did|seems|[a-z]+s|[a-z]+ed)$/i;
+function splitSentences(t) {
+  const prot = t.replace(/\bn\.\s?d\./gi, (m) => m.replace(/\./g, "§")).replace(/\b(pp?|et al|e\.g|i\.e|Dr|Mr|Mrs|Ms|St|vol|no|ed)\./gi, (m) => m.replace(/\./g, "§")).replace(/\b([A-Z])\./g, "$1§");
+  return (prot.match(/[^.!?]+[.!?]+[”"’)]*\s*|[^.!?]+$/g) || []).map((s) => s.replace(/§/g, ".").trim()).filter(Boolean);
+}
+const short = (s, n = 8) => { const w = s.split(/\s+/); return esc(w.slice(0, n).join(" ")) + (w.length > n ? "…" : ""); };
+function polishFlags(text, isClaim) {
+  const out = []; if (!text) return out;
+  const bare = stripQuotes(text);
+  splitSentences(text).forEach((s) => {
+    const wc = words(s);
+    if (wc > 35) out.push(`<b>Long sentence (${wc} words):</b> “${short(s)}” Try splitting it into two.`);
+    const sb = stripQuotes(s);
+    const re = /,\s+(it|she|he|they|this|that|these|those|there|her|his|smith|morrison|readers|people|joy)\s+([a-z’']+)/gi; let m;
+    while ((m = re.exec(sb))) {
+      if (!VERBISH.test(m[2])) continue;
+      const before = sb.slice(0, m.index), cut = Math.max(before.lastIndexOf(","), before.lastIndexOf(";"), before.lastIndexOf(":"));
+      const seg = before.slice(cut + 1).trim();
+      if (words(seg) < 3 || SUBORD.test(seg) || /\b(and|but|or|so)$/i.test(seg)) continue;
+      out.push(`<b>Possible comma splice:</b> “…${esc(seg.split(/\s+/).slice(-4).join(" "))}, ${esc(m[1])} ${esc(m[2])}…” If both sides are complete sentences, use a period, a semicolon, or a comma plus <i>and / but / so</i>.`);
+      break;
+    }
+    const v = s.match(/^\s*(This|That|It|There)\s+(is|are|was|were|shows|show|means|proves|makes|helps)\b/);
+    if (v) out.push(v[1] === "This" || v[1] === "That"
+      ? `<b>Vague opener:</b> “${esc(v[0].trim())}…” Name what “${v[1].toLowerCase()}” refers to: “This image shows…”, “This belief suggests…”`
+      : `<b>Vague opener:</b> “${esc(v[0].trim())}…” Start with the real subject instead.`);
+    if (/^\s*[“"]/.test(s)) out.push(`<b>Quotation drops in without an introduction:</b> ${short(s, 6)} Lead in with a signal phrase, such as <i>Smith writes, “…”</i>`);
+  });
+  const weak = [...new Set((bare.match(/\b(talks about|talked about|says|said|gets|got|goes into)\b/gi) || []).map((x) => x.toLowerCase()))];
+  if (isClaim && /\bshows?\b/i.test(bare)) weak.push("shows");
+  if (weak.length) out.push(`<b>Weak verb${weak.length > 1 ? "s" : ""}:</b> ${weak.map((w) => "“" + esc(w) + "”").join(", ")}. Stronger options: <i>argues, suggests, reveals, assumes, implies, illustrates, questions, emphasizes</i>.`);
+  const casual = [...new Set((bare.match(/\b(dang|stuff|things?|a lot|lots of|kind of|sort of|kinda|gonna|wanna|really|very|pretty much|totally|super|okay|ok|cool|huge|crazy|basically|literally)\b/gi) || []).map((x) => x.toLowerCase()))];
+  if (casual.length) out.push(`<b>Casual wording:</b> ${casual.map((w) => "“" + esc(w) + "”").join(", ")}. Choose a more precise academic word, or cut it.`);
+  const con = [...new Set((bare.match(/\b[a-z]+n[’']t\b|\b[a-z]+[’'](re|ve|ll|m|d)\b|\b(it|that|there|she|he|what|here|who)[’']s\b/gi) || []).map((x) => x.toLowerCase()))];
+  if (con.length) out.push(`<b>Contraction${con.length > 1 ? "s" : ""}:</b> ${con.map((w) => "“" + esc(w) + "”").join(", ")}. Spell ${con.length > 1 ? "them" : "it"} out in academic writing (“does not,” “it is”).`);
+  if (/[.,][”"]\s*\([^()]*\d{4}/.test(text)) out.push(`<b>Punctuation before a citation:</b> move the period after the parentheses: <i>…worth it” (Smith, 2013, p. 7).</i>`);
+  if (/[.!?]\s*\([A-Z][^()]*(\d{4}|n\.\s?d\.)[^()]*\)/.test(text)) out.push(`<b>Citation after the period:</b> the citation belongs inside the sentence: <i>…her career (British Council, n.d.).</i>`);
+  let jm, jre = /Joy\b/g, titleFlag = false;
+  while ((jm = jre.exec(text))) {
+    const prev = text.slice(0, jm.index), pc = prev.slice(-1), lastChar = prev.trimEnd().slice(-1);
+    if (pc === "“" || pc === '"' || pc === "‘" || pc === "'" || prev.trim() === "" || /[.!?]/.test(lastChar)) continue;
+    titleFlag = true; break;
+  }
+  if (titleFlag) out.push(`<b>Essay title:</b> put it in quotation marks, “Joy.” (Lowercase <i>joy</i> for the feeling itself.)`);
+  return out;
+}
+const TRANS = /\b(however|therefore|as a result|because|consequently|thus|for example|for instance|in other words|similarly|in contrast|by contrast|yet|still|although|while|moreover|in addition|ultimately|in this way|likewise|instead|so|this means|according to|near the end|when|after|such|these)\b/i;
+function transitionFlag(keys) {
+  const filled = keys.filter((k) => val(k));
+  if (filled.length < 2) return [];
+  const withT = filled.filter((k) => TRANS.test(val(k))).length;
+  return withT >= 2 ? [] : [`<b>Transitions:</b> connect your sentences so each one leads to the next. Try <i>However, As a result, For example, In other words, Still, Because of this</i>.`];
+}
+function polishSummary() {
+  const strip = (h) => h.replace(/<[^>]+>/g, "");
+  const out = [];
+  [["Credibility", ["c1", "c2", "c3", "c4"], ["c2", "c3", "c4"]], ["Worldview", ["w1", "w2", "w3", "w4"], ["w2", "w3", "w4"]]].forEach(([name, ks, tks]) => {
+    ks.forEach((k, i) => polishFlags(val(k), i === 0).forEach((f) => out.push(`${name} ${"CSET"[i]}: ${strip(f)}`)));
+    transitionFlag(tks).forEach((f) => out.push(`${name}: ${strip(f)}`));
+  });
+  return out;
+}
+
 /* ---------- render / nav ---------- */
 function progress() { return Math.round(100 * S.filter((s) => s.done()).length / S.length); }
 function renderNav() {
@@ -468,7 +561,7 @@ function go(i) { cur = Math.max(0, Math.min(S.length - 1, i)); D._step = cur; ch
 
 /* ---------- saving ---------- */
 function stateLabel(t) { const e = $("#saveState"); e.hidden = false; e.textContent = t; }
-function changed() { lsSet(D); stateLabel("Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(() => save(false), 1200); }
+function changed() { try { D._polishOpen = polishSummary(); } catch (e) {} lsSet(D); stateLabel("Saving…"); clearTimeout(saveTimer); saveTimer = setTimeout(() => save(false), 1200); }
 async function save(complete) {
   lsSet(D);
   if (DEMO) { stateLabel("Demo mode: saved on this device"); return; }
