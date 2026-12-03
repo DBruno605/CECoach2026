@@ -336,7 +336,18 @@ step({ part: "Polish", title: "Polish your paragraphs", done: () => !!D._polishR
   <div class="kicker">Polish</div>
   <h2>Polish your paragraphs</h2>
   <p>Your paragraphs have the right parts. Now make the sentences clear. The coach flags <b>possible</b> problems under each sentence. It can’t read your mind, so some flags may be fine as written. Read each one, decide, and fix what needs fixing. Flags disappear as you fix them.</p>
-  <div class="why"><b>Quick guide.</b> Use a period, a semicolon, or a comma plus <i>and / but / so</i> between two complete sentences. Keep sentences under about 35 words. Put the essay title in quotation marks (“Joy”), and put book and journal titles in <i>italics</i> when you paste into your essay. The period goes after the citation: …worth it” (Smith, 2013, p. 7).</div>
+  <div class="why"><b>Quick guide.</b> 
+  <ul>
+  <li>Use a period, a semicolon, or a comma plus <i>and / but / so</i> between two complete sentences.</li> 
+  <li>Keep sentences under about 35 words.</li> 
+  <li>Titles - Slice vs. Whole Pie</li>
+  <ul>
+  <li>Put the essay titles in quotation marks (<i>Ex</i>: “Joy”)</li>
+  <li>Put book and journal titles in <i>italics</i>.</li>
+  </ul>
+  <li>The period goes after the citation: …worth it” (Smith, 2013, p. 7).</li>
+  </ul>
+  </div>
   <h4>Credibility paragraph</h4>
   ${["c1", "c2", "c3", "c4"].map((k, i) => polishBox(k, "CSET"[i], ["Claim", "Set-up", "Evidence", "Tie-in"][i])).join("")}
   <ul class="pflags" id="pf_cred"></ul>
